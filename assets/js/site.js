@@ -40,8 +40,57 @@ if (counters.length) {
 }
 
 /* ============================================================
-   Chatbot
+   AI chatbot — answers from the BajajCapital knowledge workspace
+   via the ZenithAI workspace API, with keyword fallback offline.
    ============================================================ */
+const WORKSPACE_ID = '8c19d1c84f564204897d912ba04b6652';
+const API_URL = 'https://zenithai.dil.in/workspace';
+const API_KEY_STORE = 'bc_ai_key';
+
+function getApiKey() {
+  try {
+    const stored = localStorage.getItem(API_KEY_STORE);
+    if (stored) return stored;
+  } catch {}
+  return (window.BC_CONFIG && window.BC_CONFIG.zenithApiKey) || '';
+}
+function setApiKey(k) {
+  try { k ? localStorage.setItem(API_KEY_STORE, k) : localStorage.removeItem(API_KEY_STORE); } catch {}
+}
+
+async function askWorkspace(question) {
+  const key = getApiKey();
+  if (!key) throw new Error('no-key');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'X-API-Key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspace_id: WORKSPACE_ID, question }),
+      signal: ctrl.signal
+    });
+    if (res.status === 401 || res.status === 403) throw new Error('bad-key');
+    if (!res.ok) throw new Error('http-' + res.status);
+    const data = await res.json();
+    const answer = data.answer || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
+    if (!answer) throw new Error('empty');
+    return answer;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* plain-text -> safe HTML: escape, then linkify URLs and **bold** */
+function renderAnswer(text) {
+  const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return esc
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(https?:\/\/[^\s)<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/\n/g, '<br>');
+}
+
+/* keyword fallback (used when no API key is set or the API is unreachable) */
 const KB = [
   { k: ['sip', 'mutual fund', 'mf', 'invest monthly', 'systematic'],
     a: 'You can start a SIP from as little as ₹100/month across 30+ fund houses. Log in to <a href="https://mf.bajajcapital.com/app/#/login" target="_blank" rel="noopener">Ameya</a> or try our <a href="invest.html#tools">SIP calculator</a> to see what your money could grow to.' },
@@ -99,20 +148,46 @@ function initChatbot() {
     div.innerHTML = html;
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
+    return div;
   };
 
-  const ask = text => {
-    if (!text.trim()) return;
-    add(text.replace(/</g, '&lt;'), 'user');
+  const typing = () => {
+    const div = add('<span class="dots"><i></i><i></i><i></i></span>', 'bot');
+    return div;
+  };
+
+  const ask = async text => {
+    text = text.trim();
+    if (!text) return;
+    add(text.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'user');
     input.value = '';
-    setTimeout(() => add(botAnswer(text), 'bot'), 350);
+    const pending = typing();
+    try {
+      const answer = await askWorkspace(text);
+      pending.innerHTML = renderAnswer(answer);
+      log.scrollTop = log.scrollHeight;
+    } catch (err) {
+      pending.remove();
+      if (err.message === 'no-key') {
+        add('I am running in offline mode (no API key set). Here is what I know from my keyword guide:', 'bot');
+        add(botAnswer(text), 'bot');
+        add('For full AI answers, an administrator can set the workspace API key in the browser console with:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>', 'bot');
+      } else if (err.message === 'bad-key') {
+        add('The workspace API key was rejected. Please check the key and try again.', 'bot');
+      } else {
+        add('I could not reach the knowledge workspace just now. Here is the offline answer:', 'bot');
+        add(botAnswer(text), 'bot');
+      }
+    }
   };
 
   const open = () => {
     panel.hidden = false;
     if (!greeted) {
       greeted = true;
-      add('Namaste! I am the BajajCapital assistant. How can I help you today?', 'bot');
+      add(getApiKey()
+        ? 'Namaste! I answer from the BajajCapital knowledge workspace. Ask me anything about our products and services.'
+        : 'Namaste! I am the BajajCapital assistant (offline mode). Ask me about SIPs, insurance, fixed deposits, retirement, loans or how to contact an advisor.', 'bot');
     }
     input.focus();
   };
