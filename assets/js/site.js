@@ -94,11 +94,114 @@ function detectHindi(text) {
   return hits / Math.min(words.length, 6) > 0.3;
 }
 
+/* ---- scraped-site retrieval (assets/js/knowledge.js -> window.BC_KB) ----
+   Score the user's question against the bajajcapital.com pages we captured,
+   pick the best-matching section, and hand the AI a tight excerpt so answers
+   stay grounded in real site content. */
+
+/* The scraped pages all share the site's mega-menu/nav text. Remove lines
+   that repeat on nearly every page (>= 12 of 20), unless the line looks like
+   real content (long sentence). This keeps topic-specific nav like
+   "Loan Against Securities" when it only appears on a few pages. */
+(function pruneBoilerplate() {
+  const pages = window.BC_KB;
+  if (!pages || !pages.length) return;
+  const freq = new Map();
+  for (const p of pages) {
+    const seen = new Set();
+    for (const line of p.text.split('\n')) {
+      const k = line.trim();
+      if (k.length < 3 || k.length > 90) continue;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      freq.set(k, (freq.get(k) || 0) + 1);
+    }
+  }
+  /* short menu labels that appear on >= 12 pages are nav chrome */
+  const isChrome = k => {
+    const n = freq.get(k) || 0;
+    if (n >= 12 && k.length <= 40) return true;
+    if (n >= 8 && k.length <= 25) return true;
+    return false;
+  };
+  const NOISE = /By continuing to use this Site|you acknowledge and consent to receiving|cookie policy|privacy policy|terms (and|&) conditions/i;
+  for (const p of pages) {
+    p.text = p.text.split('\n').filter(line => {
+      const k = line.trim();
+      if (k.length < 3) return true;
+      if (NOISE.test(k)) return false;
+      if (isChrome(k)) return false;
+      return true;
+    }).join('\n');
+  }
+})();
+
+function kbTokenize(query) {
+  const stop = new Set(['what', 'when', 'where', 'which', 'about', 'the', 'for', 'and', 'how', 'why', 'can', 'could', 'would', 'should', 'is', 'are', 'do', 'does', 'did', 'i', 'my', 'me', 'we', 'you', 'a', 'an', 'in', 'on', 'of', 'to', 'at', 'it', 'this', 'that', 'kya', 'kaun', 'kaise', 'kyon', 'kyu', 'kyun', 'kitna', 'kitne', 'batao', 'bataiye', 'bataie', 'mujhe', 'chahiye', 'hai', 'hain', 'tha', 'thi', 'ke', 'ka', 'ki', 'ko', 'se', 'mein', 'par', 'aur', 'kar', 'karo', 'karein', 'krpa', 'kripya', 'dil']);
+  return query.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !stop.has(w));
+}
+
+function kbSearch(query) {
+  const pages = window.BC_KB;
+  if (!pages || !pages.length) return null;
+  const words = kbTokenize(query);
+  if (!words.length) return null;
+  const scored = pages.map(p => {
+    const title = p.title.toLowerCase();
+    const summary = p.summary.toLowerCase();
+    const hay = p.text.toLowerCase();
+    let score = 0;
+    for (const w of words) {
+      /* stem English words to a prefix so "investments" matches "invest" */
+      const stem = w.length >= 5 ? w.slice(0, w.length - 2) : w;
+      const re = new RegExp(stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+      const hits = (hay.match(re) || []).length;
+      let s = Math.min(hits, 30) * (w.length >= 6 ? 3 : 2);
+      if (title.includes(w)) s += 40;
+      if (summary.includes(w)) s += 15;
+      score += s;
+    }
+    /* short questions match little text overall — damp pages with huge
+       bodies so a focused page wins on term density */
+    const density = score / (1 + p.text.length / 4000);
+    return { p, score: density };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  if (!scored.length) return null;
+  /* require a reasonable margin over the runner-up to trust the match */
+  if (scored.length > 1 && scored[1].score > 0 && scored[0].score < scored[1].score * 0.5) return null;
+  return scored[0].p;
+}
+
+/* boilerplate lines that appear on every scraped page — never excerpt them */
+const KB_NOISE = /cookie|acknowledge and consent|By continuing|Terms & Conditions|Terms and Conditions|Privacy Policy|consent and agree|Select a product|Email Address|Mobile Number|\(optional\)|Continue$/i;
+
+function kbExcerpt(page, query) {
+  /* Pull the most query-relevant paragraph out of a page's text. */
+  const words = kbTokenize(query).filter(w => w.length > 3);
+  const paras = page.text.split('\n').filter(l => l.length > 40 && !KB_NOISE.test(l));
+  let best = null, bestScore = -1;
+  for (const para of paras) {
+    const low = para.toLowerCase();
+    let s = 0;
+    for (const w of words) if (low.includes(w)) s++;
+    if (s > bestScore) { bestScore = s; best = para; }
+  }
+  const excerpt = (bestScore > 0 && best) ? best : paras.slice(0, 3).join(' ');
+  return excerpt.slice(0, 1400);
+}
+
 /* Build the question sent to the workspace: ask in the user's language,
-   with an explicit instruction so the AI replies in kind. */
+   with an explicit instruction so the AI replies in kind, plus grounded
+   context from bajajcapital.com when we have a confident match. */
 function buildPrompt(text, hindi) {
-  if (hindi) return text + '\n\n(कृपया इसका जवाब हिंदी में दें।)';
-  return text + '\n\n(Please answer in English.)';
+  let prompt = text;
+  const page = kbSearch(text);
+  if (page) {
+    prompt += '\n\n[Context from bajajcapital.com — ' + page.title.replace(/`/g, '') + ' (' + page.url + '):\n' + kbExcerpt(page, text) + ']';
+  }
+  return hindi
+    ? prompt + '\n\n(कृपया इसका जवाब हिंदी में दें।)'
+    : prompt + '\n\n(Please answer in English.)';
 }
 
 /* plain-text -> safe HTML: escape, then linkify URLs and **bold** */
@@ -167,8 +270,18 @@ function botAnswer(text, hindi) {
     const score = entry.k.reduce((s, kw) => t.includes(kw.toLowerCase()) ? s + kw.length : s, 0);
     if (score > bestScore) { bestScore = score; best = entry; }
   }
-  if (!best) return hindi ? FALLBACK_HI : FALLBACK;
-  return hindi && best.h ? best.h : best.a;
+  if (best) return hindi && best.h ? best.h : best.a;
+  /* No keyword-guide match — try the scraped bajajcapital.com content. */
+  const page = kbSearch(text);
+  if (page) {
+    const excerpt = kbExcerpt(page, text);
+    const intro = hindi
+      ? 'बजपक कैपिटल की वेबसाइट से मेल खाता हिस्सा मिला — यहाँ से जवाब है:'
+      : 'I found a matching section on bajajcapital.com — here is what the site says:';
+    return intro + '<br><br><i>' + excerpt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</i><br><br>'
+      + '<a href="' + page.url + '" target="_blank" rel="noopener">Read the full page on bajajcapital.com</a>';
+  }
+  return hindi ? FALLBACK_HI : FALLBACK;
 }
 
 function initChatbot() {
