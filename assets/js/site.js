@@ -361,9 +361,7 @@ function initChatbot() {
     panel.hidden = false;
     if (!greeted) {
       greeted = true;
-      add(getApiKey()
-        ? 'Namaste! नमस्ते! I answer from the BajajCapital knowledge workspace — ask in English, हिंदी, or Hinglish.'
-        : 'Namaste! नमस्ते! I am the BajajCapital assistant (offline mode). Ask in English, हिंदी, or Hinglish about SIPs, insurance, fixed deposits, retirement, loans or contacting an advisor.', 'bot');
+      add('Namaste! नमस्ते! I can help you with mutual funds & SIP, insurance, fixed deposits & bonds, retirement planning, loans, calculators, or connecting with an advisor. Ask me anything in English, हिंदी, or Hinglish.', 'bot');
     }
     input.focus();
   };
