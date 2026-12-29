@@ -81,17 +81,17 @@ async function askWorkspace(question, hindi) {
   }
 }
 
-/* ---- bilingual (Hindi / English) support ---- */
+/* ---- trilingual (Hindi / Hinglish / English) support ---- */
 const HINDI = /\p{Script=Devanagari}/u;
 /* Hinglish cue words: common Hindi words written in Latin script */
-const HINGLISH = /\b(kya|kaise|kyon|kyu|kitna|kitne|chahiye|batao|bataiye|hai|nahi|karo|karein|kar|kaun|kab|mera|meri|apka|apni|paisa|paise|bachat|niivesh|nivesh|yojana|kimat|rate|dam|bataiye|kripya|krpa)\b/i;
+const HINGLISH = /\b(kya|kaise|kyon|kyu|kyun|kitna|kitne|chahiye|batao|bataiye|bataie|hai|hain|tha|thi|nahi|karo|karein|kar|kaun|kab|mera|meri|apka|apni|aapka|aapki|paisa|paise|bachat|niivesh|nivesh|yojana|yojana|kimat|rate|dam|dham|kripya|krpa|krpya|mujhe|mjh|tumhe|tumh|uske|uski|uska|voh|vah|yeh|yah|wo|woh|isse|usase|usme|isme|kuch|kch|bahut|bohot|thoda|thora|zyada|jyada|kam|kam|sab|sbb|koi|koy|kuchh|kchh|kya|kya)\b/i;
 
 function detectHindi(text) {
   if (HINDI.test(text)) return true;
   const words = text.trim().split(/\s+/);
-  if (words.length < 3) return false; // short queries stay English unless Devanagari
+  if (words.length < 2) return false;
   const hits = words.filter(w => HINGLISH.test(w)).length;
-  return hits / Math.min(words.length, 6) > 0.3;
+  return hits / Math.min(words.length, 6) > 0.25;
 }
 
 /* ---- scraped-site retrieval (assets/js/knowledge.js -> window.BC_KB) ----
@@ -204,6 +204,14 @@ function buildPrompt(text, hindi) {
     : prompt + '\n\n(Please answer in English.)';
 }
 
+/* Detect if text is Hinglish (Hindi words in Latin script) */
+function isHinglish(text) {
+  const words = text.trim().split(/\s+/);
+  if (words.length < 2) return false;
+  const hits = words.filter(w => HINGLISH.test(w)).length;
+  return hits / words.length > 0.3;
+}
+
 /* plain-text -> safe HTML: escape, then linkify URLs and **bold** */
 function renderAnswer(text) {
   const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -262,6 +270,7 @@ const KB = [
 
 const FALLBACK = 'I can help with mutual funds & SIP, insurance, fixed deposits & bonds, retirement & NPS, global investing, loans, calculators, the app, or contacting an advisor. What would you like to know?';
 const FALLBACK_HI = 'मैं म्यूचुअल फंड व SIP, बीमा, एफडी व बॉन्ड, सेवानिवृत्ति व NPS, वैश्विक निवेश, लोन, कैलकुलेटर, ऐप या सलाहकार से संपर्क में मदद कर सकता हूँ। आप क्या जानना चाहेंगे?';
+const FALLBACK_HINGLISH = 'Main mutual funds & SIP, insurance, FD & bonds, retirement & NPS, global investing, loans, calculators, app ya advisor se contact mein help kar sakta hoon. Aap kya jaanna chahte hain?';
 
 function botAnswer(text, hindi) {
   const t = text.toLowerCase();
@@ -282,6 +291,12 @@ function botAnswer(text, hindi) {
       + '<a href="' + page.url + '" target="_blank" rel="noopener">Read the full page on bajajcapital.com</a>';
   }
   return hindi ? FALLBACK_HI : FALLBACK;
+}
+
+/* Detect Hinglish and return appropriate fallback */
+function getFallback(text) {
+  if (isHinglish(text)) return FALLBACK_HINGLISH;
+  return detectHindi(text) ? FALLBACK_HI : FALLBACK;
 }
 
 function initChatbot() {
@@ -310,6 +325,7 @@ function initChatbot() {
     text = text.trim();
     if (!text) return;
     const hindi = detectHindi(text);
+    const hinglish = isHinglish(text);
     add(text.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'user');
     input.value = '';
     const pending = typing();
@@ -322,15 +338,19 @@ function initChatbot() {
       if (err.message === 'no-key') {
         add(hindi
           ? 'मैं ऑफ़लाइन मोड में हूँ (API key सेट नहीं है)। यहाँ मेरे कीवर्ड गाइड से जवाब है:'
+          : hinglish
+          ? 'Main offline mode mein hoon (API key set nahi hai). Yahan mere keyword guide se jawab hai:'
           : 'I am running in offline mode (no API key set). Here is what I know from my keyword guide:', 'bot');
         add(botAnswer(text, hindi), 'bot');
         add(hindi
           ? 'पूरे AI जवाब के लिए एडमिन ब्राउज़र कंसोल में API key सेट कर सकते हैं:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>'
+          : hinglish
+          ? 'Poore AI jawab ke liye admin browser console mein API key set kar sakte hain:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>'
           : 'For full AI answers, an administrator can set the workspace API key in the browser console with:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>', 'bot');
       } else if (err.message === 'bad-key') {
-        add(hindi ? 'वर्कस्पेस API key अस्वीकार कर दिया गया। कृपया key जाँचकर फिर से कोशिश करें।' : 'The workspace API key was rejected. Please check the key and try again.', 'bot');
+        add(hindi ? 'वर्कस्पेस API key अस्वीकार कर दिया गया। कृपया key जाँचकर फिर से कोशिश करें।' : hinglish ? 'Workspace API key reject kar diya gaya. Kripya key check karke phir se try karein.' : 'The workspace API key was rejected. Please check the key and try again.', 'bot');
       } else {
-        add(hindi ? 'मैं अभी नॉलेज वर्कस्पेस से संपर्क नहीं कर पाया। यहाँ ऑफ़लाइन जवाब है:' : 'I could not reach the knowledge workspace just now. Here is the offline answer:', 'bot');
+        add(hindi ? 'मैं अभी नॉलेज वर्कस्पेस से संपर्क नहीं कर पाया। यहाँ ऑफ़लाइन जवाब है:' : hinglish ? 'Main abhi knowledge workspace se contact nahi kar paya. Yahan offline jawab hai:' : 'I could not reach the knowledge workspace just now. Here is the offline answer:', 'bot');
         add(botAnswer(text, hindi), 'bot');
       }
     }
@@ -341,8 +361,8 @@ function initChatbot() {
     if (!greeted) {
       greeted = true;
       add(getApiKey()
-        ? 'Namaste! नमस्ते! I answer from the BajajCapital knowledge workspace — ask in English or हिंदी, both.'
-        : 'Namaste! नमस्ते! I am the BajajCapital assistant (offline mode). Ask in English or हिंदी about SIPs, insurance, fixed deposits, retirement, loans or contacting an advisor.', 'bot');
+        ? 'Namaste! नमस्ते! I answer from the BajajCapital knowledge workspace — ask in English, हिंदी, or Hinglish.'
+        : 'Namaste! नमस्ते! I am the BajajCapital assistant (offline mode). Ask in English, हिंदी, or Hinglish about SIPs, insurance, fixed deposits, retirement, loans or contacting an advisor.', 'bot');
     }
     input.focus();
   };
