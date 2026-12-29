@@ -58,7 +58,7 @@ function setApiKey(k) {
   try { k ? localStorage.setItem(API_KEY_STORE, k) : localStorage.removeItem(API_KEY_STORE); } catch {}
 }
 
-async function askWorkspace(question) {
+async function askWorkspace(question, hindi) {
   const key = getApiKey();
   if (!key) throw new Error('no-key');
   const ctrl = new AbortController();
@@ -67,7 +67,7 @@ async function askWorkspace(question) {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'X-API-Key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workspace_id: WORKSPACE_ID, question }),
+      body: JSON.stringify({ workspace_id: WORKSPACE_ID, question: buildPrompt(question, hindi) }),
       signal: ctrl.signal
     });
     if (res.status === 401 || res.status === 403) throw new Error('bad-key');
@@ -81,6 +81,26 @@ async function askWorkspace(question) {
   }
 }
 
+/* ---- bilingual (Hindi / English) support ---- */
+const HINDI = /\p{Script=Devanagari}/u;
+/* Hinglish cue words: common Hindi words written in Latin script */
+const HINGLISH = /\b(kya|kaise|kyon|kyu|kitna|kitne|chahiye|batao|bataiye|hai|nahi|karo|karein|kar|kaun|kab|mera|meri|apka|apni|paisa|paise|bachat|niivesh|nivesh|yojana|kimat|rate|dam|bataiye|kripya|krpa)\b/i;
+
+function detectHindi(text) {
+  if (HINDI.test(text)) return true;
+  const words = text.trim().split(/\s+/);
+  if (words.length < 3) return false; // short queries stay English unless Devanagari
+  const hits = words.filter(w => HINGLISH.test(w)).length;
+  return hits / Math.min(words.length, 6) > 0.3;
+}
+
+/* Build the question sent to the workspace: ask in the user's language,
+   with an explicit instruction so the AI replies in kind. */
+function buildPrompt(text, hindi) {
+  if (hindi) return text + '\n\n(कृपया इसका जवाब हिंदी में दें।)';
+  return text + '\n\n(Please answer in English.)';
+}
+
 /* plain-text -> safe HTML: escape, then linkify URLs and **bold** */
 function renderAnswer(text) {
   const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -90,48 +110,65 @@ function renderAnswer(text) {
     .replace(/\n/g, '<br>');
 }
 
-/* keyword fallback (used when no API key is set or the API is unreachable) */
+/* keyword fallback (used when no API key is set or the API is unreachable).
+   Each entry: k = keywords (English + Hinglish + Devanagari), a = English, h = Hindi */
 const KB = [
-  { k: ['sip', 'mutual fund', 'mf', 'invest monthly', 'systematic'],
-    a: 'You can start a SIP from as little as ₹100/month across 30+ fund houses. Log in to <a href="https://mf.bajajcapital.com/app/#/login" target="_blank" rel="noopener">Ameya</a> or try our <a href="invest.html#tools">SIP calculator</a> to see what your money could grow to.' },
-  { k: ['insurance', 'health', 'term', 'policy', 'car insurance', 'bike', 'pet'],
-    a: 'BajajCapital Insurance protects over a million families. Health plans save tax under Section 80D; term, motor, two-wheeler and even pet insurance are available. Browse options on <a href="invest.html#insurance">our insurance page</a>.' },
-  { k: ['fd', 'fixed deposit', 'deposit', 'interest', 'bond', 'ncd'],
-    a: 'We pioneered the Company Fixed Deposit in India in 1965. High-rated corporate FDs and bonds are available at <a href="https://fd.bajajcapital.com/" target="_blank" rel="noopener">fd.bajajcapital.com</a> and <a href="https://bonds.bajajcapital.com/" target="_blank" rel="noopener">bonds.bajajcapital.com</a>.' },
-  { k: ['retire', 'retirement', 'nps', 'pension'],
-    a: 'A good rule of thumb: replace 70–90% of your pre-retirement income. Try the <a href="invest.html#tools">Retirement Goal calculator</a>, or open an NPS account at <a href="https://nps.bajajcapital.com/" target="_blank" rel="noopener">nps.bajajcapital.com</a>.' },
-  { k: ['global', 'us stock', 'etf', 'nri', 'foreign'],
-    a: 'Bajaj Capital Global Markets is your gateway to US stocks and ETFs — see <a href="https://globalmarkets.bajajcapital.com/" target="_blank" rel="noopener">globalmarkets.bajajcapital.com</a>. Cross-border wealth planning is handled by our Global Private Wealth team.' },
-  { k: ['loan', 'borrow', 'against securities', 'liquidity'],
-    a: 'You can borrow against your mutual funds, bonds and shares with a Loan Against Securities — no need to unwind investments. Check eligibility at <a href="https://loan.bajajcapital.com/loan-against-securities" target="_blank" rel="noopener">loan.bajajcapital.com</a>.' },
-  { k: ['calculator', 'calculate', 'compute', 'tool'],
-    a: 'We have three working calculators on the <a href="invest.html#tools">Invest page</a>: SIP Planner, Lumpsum and Retirement Goal. Move the sliders and watch the numbers update.' },
-  { k: ['app', 'download', 'mobile', 'android', 'ios'],
-    a: 'The BajajCapital app (Ameya) tracks every holding, policy and renewal in one place. Get it on <a href="https://play.google.com/store/apps/details?id=com.bajajcapital.investments" target="_blank" rel="noopener">Google Play</a> or the <a href="https://apps.apple.com/in/app/ameya/id6741098441" target="_blank" rel="noopener">App Store</a>.' },
-  { k: ['login', 'sign in', 'password', 'account'],
-    a: 'You can log in to your BajajCapital account at <a href="https://sso.bajajcapital.com/sign-in" target="_blank" rel="noopener">sso.bajajcapital.com</a>. If you cannot access your account, call 1800 313 1231.' },
-  { k: ['branch', 'office', 'locate', 'visit', 'address'],
-    a: 'We have branches across 100+ cities. Find your nearest one on the <a href="https://www.bajajcapital.com/help-centre" target="_blank" rel="noopener">Help Centre</a>, or call 1800 313 1231 (Mon–Sat, 10 AM – 6 PM).' },
-  { k: ['contact', 'call', 'phone', 'email', 'talk', 'advisor', 'callback', 'expert'],
-    a: 'You can reach us at <a href="tel:1800313123">1800 313 1231</a> (Mon–Sat, 10 AM – 6 PM), email <a href="mailto:contactus@bajajcapital.com">contactus@bajajcapital.com</a>, or leave your details in the <a href="invest.html#start">callback form</a> and a relationship manager will call you.' },
-  { k: ['la premier', 'premier', 'hni', 'elite', 'private wealth'],
-    a: 'La Premiér is our exclusive wealth management arm for elite investors — an ET Edge Best Brands winner. Ask about it via the <a href="invest.html#start">callback form</a> and we will connect you with a dedicated relationship manager.' },
-  { k: ['about', 'history', 'founded', 'story', 'experience', 'old'],
-    a: 'BajajCapital was founded in 1964 with India\u2019s first Investment Centre in New Delhi. We pioneered the Company Fixed Deposit in 1965 and today advise 41 lakh+ investors across 100+ cities. Read the full <a href="about.html">story here</a>.' },
-  { k: ['hello', 'hi', 'hey', 'namaste'],
-    a: 'Namaste! I am the BajajCapital assistant. Ask me about SIPs, insurance, fixed deposits, retirement, loans or how to contact an advisor.' },
+  { k: ['sip', 'mutual fund', 'mf', 'invest monthly', 'systematic', 'सिप', 'म्यूचुअल', 'निवेश', 'नivesh'],
+    a: 'You can start a SIP from as little as ₹100/month across 30+ fund houses. Log in to <a href="https://mf.bajajcapital.com/app/#/login" target="_blank" rel="noopener">Ameya</a> or try our <a href="invest.html#tools">SIP calculator</a> to see what your money could grow to.',
+    h: 'आप ₹100/महीने से SIP शुरू कर सकते हैं — 30+ फंड हाउस में। <a href="https://mf.bajajcapital.com/app/#/login" target="_blank" rel="noopener">Ameya</a> में लॉग इन करें या हमारा <a href="invest.html#tools">SIP कैलकुलेटर</a> आज़माएँ।' },
+  { k: ['insurance', 'health', 'term', 'policy', 'car insurance', 'bike', 'pet', 'बीमा', 'स्वास्थ्य', 'टर्म', 'पालतू'],
+    a: 'BajajCapital Insurance protects over a million families. Health plans save tax under Section 80D; term, motor, two-wheeler and even pet insurance are available. Browse options on <a href="invest.html#insurance">our insurance page</a>.',
+    h: 'बजपक कैपिटल बीमा 10 लाख से अधिक परिवारों की सुरक्षा करता है। हेल्थ प्लान में धारा 80D के तहत टैक्स बचत होती है; टर्म, मोटर, दोपहिया और पालतू बीमा उपलब्ध है। <a href="invest.html#insurance">हमारे बीमा पेज</a> पर देखें।' },
+  { k: ['fd', 'fixed deposit', 'deposit', 'interest', 'bond', 'ncd', 'एफडी', 'मुद्रा', 'बॉन्ड', 'ब्याज'],
+    a: 'We pioneered the Company Fixed Deposit in India in 1965. High-rated corporate FDs and bonds are available at <a href="https://fd.bajajcapital.com/" target="_blank" rel="noopener">fd.bajajcapital.com</a> and <a href="https://bonds.bajajcapital.com/" target="_blank" rel="noopener">bonds.bajajcapital.com</a>.',
+    h: 'हमने 1965 में भारत में कंपनी एफडी का आविष्कार किया। उच्च-रेटेड कंपनी एफडी और बॉन्ड <a href="https://fd.bajajcapital.com/" target="_blank" rel="noopener">fd.bajajcapital.com</a> और <a href="https://bonds.bajajcapital.com/" target="_blank" rel="noopener">bonds.bajajcapital.com</a> पर उपलब्ध हैं।' },
+  { k: ['retire', 'retirement', 'nps', 'pension', 'सेवानिवृत्ति', 'पेंशन', 'Retirement'],
+    a: 'A good rule of thumb: replace 70–90% of your pre-retirement income. Try the <a href="invest.html#tools">Retirement Goal calculator</a>, or open an NPS account at <a href="https://nps.bajajcapital.com/" target="_blank" rel="noopener">nps.bajajcapital.com</a>.',
+    h: 'एक अच्छा नियम: सेवानिवृत्ति से पहले की आय का 70–90% replace करें। <a href="invest.html#tools">Retirement Goal कैलकुलेटर</a> आज़माएँ, या <a href="https://nps.bajajcapital.com/" target="_blank" rel="noopener">nps.bajajcapital.com</a> पर NPS खाता खोलें।' },
+  { k: ['global', 'us stock', 'etf', 'nri', 'foreign', 'वैश्विक', 'अमेरिकी', 'एनआरआई'],
+    a: 'Bajaj Capital Global Markets is your gateway to US stocks and ETFs — see <a href="https://globalmarkets.bajajcapital.com/" target="_blank" rel="noopener">globalmarkets.bajajcapital.com</a>. Cross-border wealth planning is handled by our Global Private Wealth team.',
+    h: 'बजपक कैपिटल ग्लोबल मार्केट्स अमेरिकी स्टॉक्स और ETFs का द्वार है — <a href="https://globalmarkets.bajajcapital.com/" target="_blank" rel="noopener">globalmarkets.bajajcapital.com</a> देखें। अंतरराष्ट्रीय संपदा योजना हमारी Global Private Wealth टीम करती है।' },
+  { k: ['loan', 'borrow', 'against securities', 'liquidity', 'लोन', 'कर्ज', 'उधार'],
+    a: 'You can borrow against your mutual funds, bonds and shares with a Loan Against Securities — no need to unwind investments. Check eligibility at <a href="https://loan.bajajcapital.com/loan-against-securities" target="_blank" rel="noopener">loan.bajajcapital.com</a>.',
+    h: 'आप अपने म्यूचुअल फंड, बॉन्ड और शेयरों पर लोन ले सकते हैं — निवेश तोड़ने की ज़रूरत नहीं। <a href="https://loan.bajajcapital.com/loan-against-securities" target="_blank" rel="noopener">loan.bajajcapital.com</a> पर पात्रता जांचें।' },
+  { k: ['calculator', 'calculate', 'compute', 'tool', 'कैलकुलेटर', 'गणना'],
+    a: 'We have three working calculators on the <a href="invest.html#tools">Invest page</a>: SIP Planner, Lumpsum and Retirement Goal. Move the sliders and watch the numbers update.',
+    h: 'हमारे <a href="invest.html#tools">Invest पेज</a> पर तीन कैलकुलेटर हैं: SIP Planner, Lumpsum और Retirement Goal। स्लाइडर घुमाएँ और नतीजे देखें।' },
+  { k: ['app', 'download', 'mobile', 'android', 'ios', 'ऐप', 'एप्लिकेशन', 'डाउनलोड'],
+    a: 'The BajajCapital app (Ameya) tracks every holding, policy and renewal in one place. Get it on <a href="https://play.google.com/store/apps/details?id=com.bajajcapital.investments" target="_blank" rel="noopener">Google Play</a> or the <a href="https://apps.apple.com/in/app/ameya/id6741098441" target="_blank" rel="noopener">App Store</a>.',
+    h: 'बजपक कैपिटल ऐप (Ameya) हर होल्डिंग, पॉलिसी और रिन्यूअल एक जगह ट्रैक करता है। <a href="https://play.google.com/store/apps/details?id=com.bajajcapital.investments" target="_blank" rel="noopener">Google Play</a> या <a href="https://apps.apple.com/in/app/ameya/id6741098441" target="_blank" rel="noopener">App Store</a> पर पाएँ।' },
+  { k: ['login', 'sign in', 'password', 'account', 'लॉगिन', 'खाता', 'पासवर्ड'],
+    a: 'You can log in to your BajajCapital account at <a href="https://sso.bajajcapital.com/sign-in" target="_blank" rel="noopener">sso.bajajcapital.com</a>. If you cannot access your account, call 1800 313 1231.',
+    h: 'आप <a href="https://sso.bajajcapital.com/sign-in" target="_blank" rel="noopener">sso.bajajcapital.com</a> पर लॉग इन कर सकते हैं। खाते में समस्या हो तो 1800 313 1231 पर कॉल करें।' },
+  { k: ['branch', 'office', 'locate', 'visit', 'address', 'शाखा', 'दफ्तर', 'पता'],
+    a: 'We have branches across 100+ cities. Find your nearest one on the <a href="https://www.bajajcapital.com/help-centre" target="_blank" rel="noopener">Help Centre</a>, or call 1800 313 1231 (Mon–Sat, 10 AM – 6 PM).',
+    h: 'हमारी 100+ शहरों में शाखाएँ हैं। नज़दीकी शाखा <a href="https://www.bajajcapital.com/help-centre" target="_blank" rel="noopener">Help Centre</a> पर खोजें, या 1800 313 1231 पर कॉल करें (सोम–शनि, सुबह 10–शाम 6)।' },
+  { k: ['contact', 'call', 'phone', 'email', 'talk', 'advisor', 'callback', 'expert', 'संपर्क', 'कॉल', 'सलाहकार'],
+    a: 'You can reach us at <a href="tel:1800313123">1800 313 1231</a> (Mon–Sat, 10 AM – 6 PM), email <a href="mailto:contactus@bajajcapital.com">contactus@bajajcapital.com</a>, or leave your details in the <a href="invest.html#start">callback form</a> and a relationship manager will call you.',
+    h: 'हमसे <a href="tel:1800313123">1800 313 1231</a> (सोम–शनि, 10 AM–6 PM), <a href="mailto:contactus@bajajcapital.com">contactus@bajajcapital.com</a> पर ईमेल, या <a href="invest.html#start">कॉलबैक फॉर्म</a> में विवरण भरें — रिलेशनशिप मैनेजर कॉल करेगा।' },
+  { k: ['la premier', 'premier', 'hni', 'elite', 'private wealth', 'ला प्रीमियर'],
+    a: 'La Premiér is our exclusive wealth management arm for elite investors — an ET Edge Best Brands winner. Ask about it via the <a href="invest.html#start">callback form</a> and we will connect you with a dedicated relationship manager.',
+    h: 'La Premiér अभिजात निवेशकों के लिए हमारा विशेष संपदा प्रबंधन wing है — ET Edge Best Brands विजेता। <a href="invest.html#start">कॉलबैक फॉर्म</a> से जानें।' },
+  { k: ['about', 'history', 'founded', 'story', 'experience', 'old', 'इतिहास', 'कंपनी', 'स्थापना'],
+    a: 'BajajCapital was founded in 1964 with India\u2019s first Investment Centre in New Delhi. We pioneered the Company Fixed Deposit in 1965 and today advise 41 lakh+ investors across 100+ cities. Read the full <a href="about.html">story here</a>.',
+    h: 'बजपक कैपिटल की स्थापना 1964 में नई दिल्ली में भारत का पहला इन्वेस्टमेंट सेंटर खोलकर हुई थी। हमने 1965 में कंपनी एफडी का आविष्कार किया और आज 100+ शहरों में 41 लाख+ निवेशकों को सलाह देते हैं। पूरी <a href="about.html">कहानी यहाँ</a> पढ़ें।' },
+  { k: ['hello', 'hi', 'hey', 'namaste', 'नमस्ते', 'नमस्कार', 'हेलो'],
+    a: 'Namaste! I am the BajajCapital assistant. Ask me about SIPs, insurance, fixed deposits, retirement, loans or how to contact an advisor.',
+    h: 'नमस्ते! मैं बजपक कैपिटल असिस्टेंट हूँ। आप SIP, बीमा, एफडी, सेवानिवृत्ति, लोन या सलाहकार से संपर्क के बारे में पूछ सकते हैं।' },
 ];
 
 const FALLBACK = 'I can help with mutual funds & SIP, insurance, fixed deposits & bonds, retirement & NPS, global investing, loans, calculators, the app, or contacting an advisor. What would you like to know?';
+const FALLBACK_HI = 'मैं म्यूचुअल फंड व SIP, बीमा, एफडी व बॉन्ड, सेवानिवृत्ति व NPS, वैश्विक निवेश, लोन, कैलकुलेटर, ऐप या सलाहकार से संपर्क में मदद कर सकता हूँ। आप क्या जानना चाहेंगे?';
 
-function botAnswer(text) {
+function botAnswer(text, hindi) {
   const t = text.toLowerCase();
   let best = null, bestScore = 0;
   for (const entry of KB) {
-    const score = entry.k.reduce((s, kw) => t.includes(kw) ? s + kw.length : s, 0);
+    const score = entry.k.reduce((s, kw) => t.includes(kw.toLowerCase()) ? s + kw.length : s, 0);
     if (score > bestScore) { bestScore = score; best = entry; }
   }
-  return best ? best.a : FALLBACK;
+  if (!best) return hindi ? FALLBACK_HI : FALLBACK;
+  return hindi && best.h ? best.h : best.a;
 }
 
 function initChatbot() {
@@ -159,24 +196,29 @@ function initChatbot() {
   const ask = async text => {
     text = text.trim();
     if (!text) return;
+    const hindi = detectHindi(text);
     add(text.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'user');
     input.value = '';
     const pending = typing();
     try {
-      const answer = await askWorkspace(text);
+      const answer = await askWorkspace(text, hindi);
       pending.innerHTML = renderAnswer(answer);
       log.scrollTop = log.scrollHeight;
     } catch (err) {
       pending.remove();
       if (err.message === 'no-key') {
-        add('I am running in offline mode (no API key set). Here is what I know from my keyword guide:', 'bot');
-        add(botAnswer(text), 'bot');
-        add('For full AI answers, an administrator can set the workspace API key in the browser console with:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>', 'bot');
+        add(hindi
+          ? 'मैं ऑफ़लाइन मोड में हूँ (API key सेट नहीं है)। यहाँ मेरे कीवर्ड गाइड से जवाब है:'
+          : 'I am running in offline mode (no API key set). Here is what I know from my keyword guide:', 'bot');
+        add(botAnswer(text, hindi), 'bot');
+        add(hindi
+          ? 'पूरे AI जवाब के लिए एडमिन ब्राउज़र कंसोल में API key सेट कर सकते हैं:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>'
+          : 'For full AI answers, an administrator can set the workspace API key in the browser console with:<br><code>localStorage.setItem(\'bc_ai_key\', \'YOUR_KEY\')</code>', 'bot');
       } else if (err.message === 'bad-key') {
-        add('The workspace API key was rejected. Please check the key and try again.', 'bot');
+        add(hindi ? 'वर्कस्पेस API key अस्वीकार कर दिया गया। कृपया key जाँचकर फिर से कोशिश करें।' : 'The workspace API key was rejected. Please check the key and try again.', 'bot');
       } else {
-        add('I could not reach the knowledge workspace just now. Here is the offline answer:', 'bot');
-        add(botAnswer(text), 'bot');
+        add(hindi ? 'मैं अभी नॉलेज वर्कस्पेस से संपर्क नहीं कर पाया। यहाँ ऑफ़लाइन जवाब है:' : 'I could not reach the knowledge workspace just now. Here is the offline answer:', 'bot');
+        add(botAnswer(text, hindi), 'bot');
       }
     }
   };
@@ -186,8 +228,8 @@ function initChatbot() {
     if (!greeted) {
       greeted = true;
       add(getApiKey()
-        ? 'Namaste! I answer from the BajajCapital knowledge workspace. Ask me anything about our products and services.'
-        : 'Namaste! I am the BajajCapital assistant (offline mode). Ask me about SIPs, insurance, fixed deposits, retirement, loans or how to contact an advisor.', 'bot');
+        ? 'Namaste! नमस्ते! I answer from the BajajCapital knowledge workspace — ask in English or हिंदी, both.'
+        : 'Namaste! नमस्ते! I am the BajajCapital assistant (offline mode). Ask in English or हिंदी about SIPs, insurance, fixed deposits, retirement, loans or contacting an advisor.', 'bot');
     }
     input.focus();
   };
