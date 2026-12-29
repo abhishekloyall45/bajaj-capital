@@ -44,7 +44,7 @@ if (counters.length) {
    via the ZenithAI workspace API, with keyword fallback offline.
    ============================================================ */
 const WORKSPACE_ID = '8c19d1c84f564204897d912ba04b6652';
-const API_URL = 'https://bajaj-capital.vercel.app/api/proxy';
+const API_URL = 'http://localhost:8080';
 const API_KEY_STORE = 'bc_ai_key';
 
 function getApiKey() {
