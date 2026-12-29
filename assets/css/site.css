@@ -38,7 +38,8 @@ a{color:inherit}
 /* ---------- header ---------- */
 header.site{position:sticky;top:0;z-index:50;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:28px;min-height:72px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{height:34px;width:auto;display:block}
 .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:1.05rem}
 .brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
 nav.main{margin-left:auto;display:flex;gap:4px}
@@ -102,7 +103,8 @@ footer ul{list-style:none}
 footer li{margin-bottom:9px}
 footer a{color:#C9CFDD;text-decoration:none}
 footer a:hover{color:#fff;text-decoration:underline}
-footer .brandline{font-family:var(--serif);color:#fff;font-size:1.3rem;font-weight:700;margin-bottom:10px}
+footer .brandline{margin-bottom:14px}
+footer .brandline img{height:30px;width:auto;filter:brightness(0) invert(1);opacity:.92}
 footer .legal{display:flex;justify-content:space-between;gap:16px;padding-top:24px;flex-wrap:wrap;font-size:.8rem}
 footer .legal a{color:#8B94A9}
 
