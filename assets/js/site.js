@@ -199,9 +199,10 @@ function buildPrompt(text, hindi) {
   if (page) {
     prompt += '\n\n[Context from bajajcapital.com — ' + page.title.replace(/`/g, '') + ' (' + page.url + '):\n' + kbExcerpt(page, text) + ']';
   }
-  return hindi
-    ? prompt + '\n\n(कृपया इसका जवाब हिंदी में दें।)'
-    : prompt + '\n\n(Please answer in English.)';
+  const langInstruction = hindi
+    ? '\n\n(कृपया सीधा जवाब दें, "दस्तावेजों के आधार पर" या इसी तरह का वाक्यांश न लिखें।)'
+    : '\n\n(Please answer directly without phrases like "Based on the documents" or "According to the provided context".)';
+  return prompt + langInstruction;
 }
 
 /* Detect if text is Hinglish (Hindi words in Latin script) */
