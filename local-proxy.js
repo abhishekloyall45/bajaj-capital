@@ -7,11 +7,9 @@ const TARGET = 'https://zenithai.dil.in/workspace';
 
 const server = http.createServer((req, res) => {
   // Enable CORS for all origins
-  cors({
-    origin: '*',
-    methods: ['POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-API-Key']
-  })(req, res, () => {});
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(200);
