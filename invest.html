@@ -8,69 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 <style>
-:root{
-  --ink:#131B2E;--ink-2:#3E4A63;--paper:#F7F6F2;--card:#FFFFFF;--line:#E3E0D6;
-  --maroon:#8C1D3B;--maroon-deep:#6E1230;--gold:#C9A227;--green:#1E6B4F;
-  --radius:14px;--shadow:0 1px 2px rgba(19,27,46,.05),0 8px 24px rgba(19,27,46,.07);
-  --serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,sans-serif;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-:focus-visible{outline:3px solid var(--maroon);outline-offset:2px;border-radius:4px}
-
-.utility{background:var(--ink);color:#C9CFDD;font-size:.8125rem}
-.utility .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px}
-.utility a{color:#E8EBF2;text-decoration:none}
-.utility a:hover{color:#fff;text-decoration:underline}
-.utility .phone{font-weight:600}
-.utility nav{display:flex;gap:18px}
-
-header.site{position:sticky;top:0;z-index:50;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:28px;min-height:72px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:1.35rem}
-.brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:1.05rem}
-.brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
-nav.main{margin-left:auto;display:flex;gap:4px}
-nav.main a{padding:9px 14px;border-radius:999px;text-decoration:none;font-size:.925rem;font-weight:500;color:var(--ink-2)}
-nav.main a:hover{background:#EDEAE0;color:var(--ink)}
-nav.main a[aria-current]{color:var(--maroon);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.925rem;text-decoration:none;border:1px solid transparent;cursor:pointer}
-.btn-primary{background:var(--maroon);color:#fff}
-.btn-primary:hover{background:var(--maroon-deep)}
-.btn-ghost{border-color:var(--line);background:var(--card);color:var(--ink)}
-.btn-ghost:hover{border-color:var(--ink)}
-.menu-toggle{display:none}
-
-.pagehero{padding:64px 0 48px;border-bottom:1px solid var(--line)}
-.pagehero .kicker{display:inline-flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--maroon);margin-bottom:20px}
-.pagehero .kicker::before{content:"";width:34px;height:2px;background:var(--maroon)}
-.pagehero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.4rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.02em;max-width:22ch}
-.pagehero p{font-size:1.1rem;color:var(--ink-2);max-width:58ch;margin-top:16px}
-.jumpnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
-.jumpnav a{font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:999px;color:var(--ink-2)}
-.jumpnav a:hover{border-color:var(--maroon);color:var(--maroon)}
-
-section.block{padding:72px 0;scroll-margin-top:90px}
-.sec-head{max-width:640px;margin-bottom:40px}
-.sec-head .kicker{display:inline-flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--maroon);margin-bottom:14px}
-.sec-head .kicker::before{content:"";width:26px;height:2px;background:var(--maroon)}
-.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.2vw,2.3rem);line-height:1.12;letter-spacing:-.015em}
-.sec-head p{color:var(--ink-2);margin-top:10px}
-
-/* product rows */
-.rows{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.row-item{background:var(--card);display:grid;grid-template-columns:220px 1fr auto;gap:24px;align-items:center;padding:26px 28px}
-.row-item:hover{background:#FBFAF6}
-.row-item h3{font-family:var(--serif);font-size:1.15rem;font-weight:600}
-.row-item .tag{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--maroon);background:#F6E9ED;padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
-.row-item p{font-size:.9rem;color:var(--ink-2)}
-.row-item .go{font-size:.875rem;font-weight:600;color:var(--maroon);text-decoration:none;white-space:nowrap}
-.row-item .go:hover{text-decoration:underline}
-
 /* calculators */
 .calc-band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .calc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
@@ -91,6 +30,7 @@ section.block{padding:72px 0;scroll-margin-top:90px}
 .calc-result .split span{font-size:.78rem;color:#AEB6C8}
 .calc-result .note{margin-top:24px;font-size:.75rem;color:#8B94A9}
 .calc-panel[hidden]{display:none}
+.calc-3d{height:220px;margin-bottom:28px;border-radius:var(--radius);overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#FDFCF8,#F1EEE4 75%);border:1px solid var(--line);position:relative}
 
 /* start band */
 .start{background:linear-gradient(120deg,var(--maroon),var(--maroon-deep));color:#fff;padding:72px 0}
@@ -105,33 +45,10 @@ section.block{padding:72px 0;scroll-margin-top:90px}
 .start .msg{font-size:.875rem;font-weight:600;color:var(--green)}
 .start .msg.err{color:var(--maroon)}
 
-footer{background:var(--ink);color:#AEB6C8;padding:64px 0 32px;font-size:.9rem}
-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid #2A3550}
-footer h3{color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
-footer ul{list-style:none}
-footer li{margin-bottom:9px}
-footer a{color:#C9CFDD;text-decoration:none}
-footer a:hover{color:#fff;text-decoration:underline}
-footer .brandline{font-family:var(--serif);color:#fff;font-size:1.3rem;font-weight:700;margin-bottom:10px}
-footer .legal{display:flex;justify-content:space-between;gap:16px;padding-top:24px;flex-wrap:wrap;font-size:.8rem}
-footer .legal a{color:#8B94A9}
-
 @media (max-width:960px){
-  .row-item{grid-template-columns:1fr;gap:10px}
   .calc-layout,.start .wrap{grid-template-columns:1fr}
   .calc-result{position:static}
-  footer .cols{grid-template-columns:1fr 1fr}
-  nav.main{display:none}
-  nav.main.open{display:flex;position:absolute;top:72px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;padding:16px 24px}
-  .menu-toggle{display:inline-flex;margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;font-size:.85rem;cursor:pointer}
-  .nav .btn-ghost{display:none}
-  .nav .btn-primary{display:none}
 }
-@media (max-width:600px){
-  footer .cols{grid-template-columns:1fr}
-  .utility nav{display:none}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -146,7 +63,7 @@ footer .legal a{color:#8B94A9}
 <header class="site">
   <div class="wrap nav">
     <a class="brand" href="index.html"><span class="mark">B</span><span>BajajCapital<small>Since 1964</small></span></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="mainnav" onclick="const n=document.getElementById('mainnav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
     <nav class="main" id="mainnav" aria-label="Primary">
       <a href="invest.html" aria-current="page">Invest</a>
       <a href="#insurance">Insurance</a>
@@ -163,7 +80,7 @@ footer .legal a{color:#8B94A9}
 <section class="pagehero">
   <div class="wrap">
     <span class="kicker">Where to begin</span>
-    <h1>Every way to grow and protect your money.</h1>
+    <h1>Every way to grow and protect your <em>money.</em></h1>
     <p>Twelve product families, one relationship. Whether it's your first SIP or a cross-border portfolio, a dedicated BajajCapital expert guides you.</p>
     <nav class="jumpnav" aria-label="Page sections">
       <a href="#mutual-funds">Mutual Funds</a>
@@ -184,9 +101,9 @@ footer .legal a{color:#8B94A9}
       <p>India's largest retail mutual fund distributor. Invest online, track every holding in the Ameya app.</p>
     </div>
     <div class="rows">
-      <div class="row-item"><div><span class="tag gold">Most popular</span><h3>Systematic Investment (SIP)</h3><p>Start from as little as ₹100/month across 30+ fund houses.</p></div><p>Regular, disciplined investing that rides out market swings and builds wealth over time.</p><a class="go" href="https://mf.bajajcapital.com/app/#/login">Start a SIP →</a></div>
-      <div class="row-item"><div><h3>Lumpsum investing</h3><p>Deploy a one-time amount with expert-backed fund selection.</p></div><p>Put idle funds to work with a plan matched to your goal and horizon.</p><a class="go" href="https://onlinemf.bajajcapital.com/loginwithpan.aspx">Invest now →</a></div>
-      <div class="row-item"><div><h3>Portfolio Analytics</h3><p>WealthMax tracks every folio, fund and renewal in one dashboard.</p></div><p>See allocation, overlap and performance at a glance — and course-correct.</p><a class="go" href="https://www.bajajcapital.com/wealthmax">View analytics →</a></div>
+      <div class="row-item"><div><span class="tag gold">Most popular</span><h3>Systematic Investment (SIP)</h3></div><p>Regular, disciplined investing that rides out market swings — from ₹100/month across 30+ fund houses.</p><a class="go" href="https://mf.bajajcapital.com/app/#/login">Start a SIP →</a></div>
+      <div class="row-item"><div><h3>Lumpsum investing</h3></div><p>Put idle funds to work with a plan matched to your goal and horizon.</p><a class="go" href="https://onlinemf.bajajcapital.com/loginwithpan.aspx">Invest now →</a></div>
+      <div class="row-item"><div><h3>Portfolio Analytics</h3></div><p>WealthMax tracks every folio, fund and renewal — allocation, overlap and performance at a glance.</p><a class="go" href="https://www.bajajcapital.com/wealthmax">View analytics →</a></div>
     </div>
   </div>
 </section>
@@ -199,10 +116,10 @@ footer .legal a{color:#8B94A9}
       <p>Crowned Brand of the Year 2024–25, safeguarding over a million Indian families.</p>
     </div>
     <div class="rows">
-      <div class="row-item"><div><span class="tag">Save tax under 80D</span><h3>Health Insurance</h3><p>Family floaters and individual plans from leading insurers.</p></div><p>Dual advantage: health protection plus tax savings under Section 80D.</p><a class="go" href="https://www.bajajcapitalinsurance.com/general-insurance/health/input/basic-details">Get covered →</a></div>
-      <div class="row-item"><div><h3>Life &amp; Term Insurance</h3><p>High cover at affordable premiums with simple documentation.</p></div><p>Secure your family's future with the right human life value cover.</p><a class="go" href="https://www.bajajcapitalinsurance.com/life-insurance/term-insurance">See plans →</a></div>
-      <div class="row-item"><div><h3>Motor Insurance</h3><p>Instant coverage for cars and two-wheelers.</p></div><p>Buy or renew in minutes with add-ons tailored to your vehicle.</p><a class="go" href="https://www.bajajcapitalinsurance.com/motor-insurance/car-insurance">Insure now →</a></div>
-      <div class="row-item"><div><span class="tag gold">New</span><h3>Pet Insurance</h3><p>#CareFurEver — insure your whole family, paws included.</p></div><p>Veterinary coverage for your pet's health, now live.</p><a class="go" href="https://www.bajajcapitalinsurance.com/general-insurance/pet/input/customer-details">Insure your pet →</a></div>
+      <div class="row-item"><div><span class="tag">Save tax under 80D</span><h3>Health Insurance</h3></div><p>Dual advantage: health protection plus tax savings under Section 80D.</p><a class="go" href="https://www.bajajcapitalinsurance.com/general-insurance/health/input/basic-details">Get covered →</a></div>
+      <div class="row-item"><div><h3>Life &amp; Term Insurance</h3></div><p>Secure your family's future with the right human life value cover.</p><a class="go" href="https://www.bajajcapitalinsurance.com/life-insurance/term-insurance">See plans →</a></div>
+      <div class="row-item"><div><h3>Motor Insurance</h3></div><p>Buy or renew car and two-wheeler cover in minutes, with tailored add-ons.</p><a class="go" href="https://www.bajajcapitalinsurance.com/motor-insurance/car-insurance">Insure now →</a></div>
+      <div class="row-item"><div><span class="tag gold">New</span><h3>Pet Insurance</h3></div><p>#CareFurEver — veterinary coverage for your pet's health, now live.</p><a class="go" href="https://www.bajajcapitalinsurance.com/general-insurance/pet/input/customer-details">Insure your pet →</a></div>
     </div>
   </div>
 </section>
@@ -215,9 +132,9 @@ footer .legal a{color:#8B94A9}
       <p>We pioneered the Company Fixed Deposit in India. Sixty years on, it remains a cornerstone of prudent portfolios.</p>
     </div>
     <div class="rows">
-      <div class="row-item"><div><h3>Company Fixed Deposits</h3><p>High-rated corporate FDs from trusted issuers.</p></div><p>Better yields than banks, with issuer ratings and tenors to suit your goal.</p><a class="go" href="https://fd.bajajcapital.com/">Invest in FDs →</a></div>
-      <div class="row-item"><div><h3>Bonds &amp; NCDs</h3><p>Secondary market corporate bonds, floating rate and tax-free options.</p></div><p>Capital gain bonds and secured options for tax-efficient income.</p><a class="go" href="https://bonds.bajajcapital.com/">Browse bonds →</a></div>
-      <div class="row-item"><div><h3>Loan Against Securities</h3><p>Unlock liquidity without unwinding investments.</p></div><p>Borrow against your mutual funds, bonds and shares at competitive rates.</p><a class="go" href="https://loan.bajajcapital.com/loan-against-securities">Check eligibility →</a></div>
+      <div class="row-item"><div><h3>Company Fixed Deposits</h3></div><p>Better yields than banks, with issuer ratings and tenors to suit your goal.</p><a class="go" href="https://fd.bajajcapital.com/">Invest in FDs →</a></div>
+      <div class="row-item"><div><h3>Bonds &amp; NCDs</h3></div><p>Capital gain bonds, floating rate and secured tax-free options for efficient income.</p><a class="go" href="https://bonds.bajajcapital.com/">Browse bonds →</a></div>
+      <div class="row-item"><div><h3>Loan Against Securities</h3></div><p>Borrow against your mutual funds, bonds and shares at competitive rates.</p><a class="go" href="https://loan.bajajcapital.com/loan-against-securities">Check eligibility →</a></div>
     </div>
   </div>
 </section>
@@ -230,9 +147,9 @@ footer .legal a{color:#8B94A9}
       <p>“Right financial planning can help you lead it — free from all financial worries.” — Mr. Rajiv Bajaj</p>
     </div>
     <div class="rows">
-      <div class="row-item"><div><h3>NPS — Individuals</h3><p>Tier I and Tier II accounts, fully paperless.</p></div><p>Track your NPS portfolio in one 360° dashboard — an Indian first.</p><a class="go" href="https://nps.bajajcapital.com/#about-nps">Learn about NPS →</a></div>
-      <div class="row-item"><div><h3>NPS — Corporate</h3><p>Set up workplace NPS for your employees.</p></div><p>A retirement benefit that attracts and retains talent.</p><a class="go" href="https://nps.bajajcapital.com/corporate">Talk to us →</a></div>
-      <div class="row-item"><div><h3>Retirement Planning</h3><p>Rule of thumb: replace 70–90% of pre-retirement income.</p></div><p>Map your corpus, inflation and withdrawal plan on rtr.money.</p><a class="go" href="https://www.rtr.money/">Plan now →</a></div>
+      <div class="row-item"><div><h3>NPS — Individuals</h3></div><p>Tier I and Tier II accounts, fully paperless, tracked in one 360° dashboard — an Indian first.</p><a class="go" href="https://nps.bajajcapital.com/#about-nps">Learn about NPS →</a></div>
+      <div class="row-item"><div><h3>NPS — Corporate</h3></div><p>A retirement benefit that attracts and retains talent.</p><a class="go" href="https://nps.bajajcapital.com/corporate">Talk to us →</a></div>
+      <div class="row-item"><div><h3>Retirement Planning</h3></div><p>Rule of thumb: replace 70–90% of pre-retirement income. Map your corpus on rtr.money.</p><a class="go" href="https://www.rtr.money/">Plan now →</a></div>
     </div>
   </div>
 </section>
@@ -245,9 +162,9 @@ footer .legal a{color:#8B94A9}
       <p>Invest across borders with the right compliance and advice.</p>
     </div>
     <div class="rows">
-      <div class="row-item"><div><span class="tag gold">New</span><h3>Global Markets</h3><p>Your gateway to US stocks and ETFs.</p></div><p>Diversify into global businesses from a single account.</p><a class="go" href="https://globalmarkets.bajajcapital.com/">Explore now →</a></div>
-      <div class="row-item"><div><h3>Global Private Wealth</h3><p>Cross-border wealth structuring for HNI and NRI families.</p></div><p>Succession, tax and estate planning with dedicated relationship managers.</p><a class="go" href="https://start.bajajcapital.com/gpw/">Request a consult →</a></div>
-      <div class="row-item"><div><h3>La Premiér</h3><p>ET Edge Best Brands winner — exclusive wealth solutions for elite investors.</p></div><p>Personalised, innovative structures beyond the mainstream.</p><a class="go" href="https://www.bajajcapital.com/wealthmax">Know more →</a></div>
+      <div class="row-item"><div><span class="tag gold">New</span><h3>Global Markets</h3></div><p>Diversify into US stocks and ETFs from a single account.</p><a class="go" href="https://globalmarkets.bajajcapital.com/">Explore now →</a></div>
+      <div class="row-item"><div><h3>Global Private Wealth</h3></div><p>Cross-border wealth structuring — succession, tax and estate planning.</p><a class="go" href="https://start.bajajcapital.com/gpw/">Request a consult →</a></div>
+      <div class="row-item"><div><h3>La Premiér</h3></div><p>ET Edge Best Brands winner — exclusive wealth solutions for elite investors.</p><a class="go" href="https://www.bajajcapital.com/wealthmax">Know more →</a></div>
     </div>
   </div>
 </section>
@@ -260,13 +177,14 @@ footer .legal a{color:#8B94A9}
       <h2>See the numbers before you commit.</h2>
     </div>
 
+    <div class="calc-3d scene-box" id="calc-scene" aria-hidden="true"></div>
+
     <div class="calc-tabs" role="tablist" aria-label="Calculators">
       <button role="tab" aria-selected="true" aria-controls="panel-sip" id="tab-sip">SIP Planner</button>
       <button role="tab" aria-selected="false" aria-controls="panel-lumpsum" id="tab-lumpsum">Lumpsum</button>
       <button role="tab" aria-selected="false" aria-controls="panel-retire" id="tab-retire">Retirement Goal</button>
     </div>
 
-    <!-- SIP -->
     <div class="calc-panel" id="panel-sip" role="tabpanel" aria-labelledby="tab-sip">
       <div class="calc-layout">
         <form class="calc-form" onsubmit="return false">
@@ -296,7 +214,6 @@ footer .legal a{color:#8B94A9}
       </div>
     </div>
 
-    <!-- Lumpsum -->
     <div class="calc-panel" id="panel-lumpsum" role="tabpanel" aria-labelledby="tab-lumpsum" hidden>
       <div class="calc-layout">
         <form class="calc-form" onsubmit="return false">
@@ -325,7 +242,6 @@ footer .legal a{color:#8B94A9}
       </div>
     </div>
 
-    <!-- Retirement -->
     <div class="calc-panel" id="panel-retire" role="tabpanel" aria-labelledby="tab-retire" hidden>
       <div class="calc-layout">
         <form class="calc-form" onsubmit="return false">
@@ -410,6 +326,31 @@ footer .legal a{color:#8B94A9}
   </div>
 </footer>
 
+<!-- Chatbot -->
+<button class="chat-fab" id="chat-fab" aria-label="Open chat assistant"><span aria-hidden="true">💬</span><span class="badge"></span></button>
+<div class="chat-panel" id="chat-panel" hidden role="dialog" aria-label="Chat assistant">
+  <div class="chat-head">
+    <span class="dot">B</span>
+    <span><b>BajajCapital Assistant</b><span>Typically replies instantly</span></span>
+    <button class="close" id="chat-close" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite"></div>
+  <div class="chat-chips">
+    <button data-q="How do I start a SIP?">Start a SIP</button>
+    <button data-q="Fixed deposit rates">Fixed deposits</button>
+    <button data-q="Retirement planning">Retirement</button>
+    <button data-q="Loan against securities">Loans</button>
+  </div>
+  <form class="chat-input" onsubmit="return false">
+    <input type="text" id="chat-input" placeholder="Ask about products…" autocomplete="off">
+    <button type="button" id="chat-send">Send</button>
+  </form>
+</div>
+
+<script src="assets/vendor/three.min.js"></script>
+<script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"><\/script>')</script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/scenes.js"></script>
 <script>
 const inr = n => {
   n = Math.round(n);
@@ -418,7 +359,7 @@ const inr = n => {
 };
 const inrFull = n => '₹' + Math.round(n).toLocaleString('en-IN');
 
-/* ---- tabs ---- */
+/* tabs */
 const tabs = [...document.querySelectorAll('[role=tab]')];
 tabs.forEach(t => t.addEventListener('click', () => {
   tabs.forEach(x => {
@@ -428,7 +369,7 @@ tabs.forEach(t => t.addEventListener('click', () => {
   });
 }));
 
-/* ---- SIP ---- */
+/* slider outputs */
 const bind = (id, outId, fmtFn) => {
   const el = document.getElementById(id), out = document.getElementById(outId);
   const sync = () => out.textContent = fmtFn(+el.value);
@@ -436,7 +377,6 @@ const bind = (id, outId, fmtFn) => {
 };
 const pct = v => v + '%';
 const yrs = v => v + (v === 1 ? ' year' : ' years');
-
 bind('sip-amt', 'sip-amt-out', inrFull);
 bind('sip-yrs', 'sip-yrs-out', yrs);
 bind('sip-rate', 'sip-rate-out', pct);
@@ -448,6 +388,7 @@ bind('rt-retire', 'rt-retire-out', v => v);
 bind('rt-current', 'rt-current-out', inrFull);
 bind('rt-infl', 'rt-infl-out', pct);
 
+/* calculators */
 function sipCalc() {
   const P = +document.getElementById('sip-amt').value;
   const n = +document.getElementById('sip-yrs').value * 12;
@@ -473,11 +414,9 @@ function rtCalc() {
   const income = +document.getElementById('rt-current').value;
   const infl = +document.getElementById('rt-infl').value / 100;
   const years = retire - age;
-  const replacement = 0.8; // 70-90% rule of thumb, midpoint
   const futureIncome = income * Math.pow(1 + infl, years);
-  const annualNeed = futureIncome * replacement;
+  const annualNeed = futureIncome * 0.8; // 70-90% rule of thumb, midpoint
   const postR = 0.08, lifeAfter = 20;
-  // present value of a 20-year annuity, discounted at the real (inflation-adjusted) return
   const real = (1 + postR) / (1 + infl) - 1;
   const c = real !== 0 ? annualNeed * (1 - Math.pow(1 + real, -lifeAfter)) / real : annualNeed * lifeAfter;
   const preR = 0.12 / 12;
@@ -492,7 +431,7 @@ function rtCalc() {
 ].forEach(([id, fn]) => document.getElementById(id).addEventListener('input', fn));
 sipCalc(); lsCalc(); rtCalc();
 
-/* ---- lead form ---- */
+/* lead form */
 document.getElementById('lead-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = document.getElementById('lf-name').value.trim();

@@ -8,98 +8,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 <style>
-:root{
-  --ink:#131B2E;          /* deep navy ink */
-  --ink-2:#3E4A63;        /* secondary text */
-  --paper:#F7F6F2;        /* warm paper */
-  --card:#FFFFFF;
-  --line:#E3E0D6;          /* hairline */
-  --maroon:#8C1D3B;        /* Bajaj maroon */
-  --maroon-deep:#6E1230;
-  --gold:#C9A227;          /* ledger gold */
-  --green:#1E6B4F;         /* growth green */
-  --radius:14px;
-  --shadow:0 1px 2px rgba(19,27,46,.05),0 8px 24px rgba(19,27,46,.07);
-  --serif:"Fraunces",Georgia,serif;
-  --sans:"Inter",system-ui,sans-serif;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-:focus-visible{outline:3px solid var(--maroon);outline-offset:2px;border-radius:4px}
-
-/* ---------- top utility bar ---------- */
-.utility{background:var(--ink);color:#C9CFDD;font-size:.8125rem}
-.utility .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;flex-wrap:wrap}
-.utility a{color:#E8EBF2;text-decoration:none}
-.utility a:hover{color:#fff;text-decoration:underline}
-.utility .phone{font-weight:600;letter-spacing:.02em}
-.utility nav{display:flex;gap:18px}
-
-/* ---------- header ---------- */
-header.site{position:sticky;top:0;z-index:50;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:28px;min-height:72px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
-.brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:1.05rem}
-.brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
-nav.main{margin-left:auto;display:flex;gap:4px}
-nav.main a{padding:9px 14px;border-radius:999px;text-decoration:none;font-size:.925rem;font-weight:500;color:var(--ink-2)}
-nav.main a:hover{background:#EDEAE0;color:var(--ink)}
-nav.main a[aria-current]{color:var(--maroon);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.925rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{background:var(--maroon);color:#fff}
-.btn-primary:hover{background:var(--maroon-deep)}
-.btn-ghost{border-color:var(--line);background:var(--card);color:var(--ink)}
-.btn-ghost:hover{border-color:var(--ink)}
-.btn-dark{background:var(--ink);color:#fff}
-.nav .login{margin-left:8px}
-.menu-toggle{display:none}
-
-/* ---------- hero ---------- */
-.hero{padding:72px 0 64px;border-bottom:1px solid var(--line);overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+/* ---- homepage-only styles ---- */
+.hero{padding:64px 0;border-bottom:1px solid var(--line);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
 .hero .kicker{display:inline-flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--maroon);margin-bottom:22px}
 .hero .kicker::before{content:"";width:34px;height:2px;background:var(--maroon)}
-.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.5rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.02em;margin-bottom:22px}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.5rem,5vw,3.8rem);line-height:1.06;letter-spacing:-.02em;margin-bottom:22px}
 .hero h1 em{font-style:italic;font-weight:500;color:var(--maroon)}
 .hero p.lede{font-size:1.125rem;color:var(--ink-2);max-width:52ch;margin-bottom:32px}
-.hero .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px}
+.hero .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px}
 .hero .since{display:flex;align-items:baseline;gap:14px;color:var(--ink-2);font-size:.9rem}
 .hero .since strong{font-family:var(--serif);font-size:2rem;color:var(--ink);font-weight:600}
+
+/* 3D hero mount */
+.hero-3d{position:relative;height:460px;border-radius:var(--radius);background:radial-gradient(ellipse at 50% 40%,#FDFCF8 0%,#F1EEE4 70%);border:1px solid var(--line);overflow:hidden}
+.hero-3d .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.72rem;color:var(--ink-2);pointer-events:none}
 
 /* ledger card */
 .ledger{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px;position:relative}
 .ledger::before{content:"";position:absolute;inset:10px;border:1px solid var(--line);border-radius:calc(var(--radius) - 6px);pointer-events:none}
 .ledger h2{font-family:var(--serif);font-size:1.05rem;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:2px solid var(--ink)}
 .ledger h2 span{font-family:var(--sans);font-size:.75rem;font-weight:500;color:var(--ink-2)}
-.ledger dl{padding:6px 0}
 .ledger .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 2px;border-bottom:1px dashed var(--line)}
 .ledger .row:last-child{border-bottom:none}
 .ledger dt{font-size:.925rem;color:var(--ink-2)}
 .ledger dd{font-family:var(--serif);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;text-align:right}
-.ledger dd small{display:block;font-family:var(--sans);font-weight:400;font-size:.72rem;color:var(--ink-2)}
 .ledger .row.hl dd{color:var(--green)}
 .ledger .stamp{position:absolute;top:-14px;right:22px;background:var(--gold);color:var(--ink);font-size:.7rem;font-weight:700;letter-spacing:.08em;padding:6px 12px;border-radius:999px;box-shadow:var(--shadow)}
-
-/* ---------- stat band ---------- */
-.stats{background:var(--ink);color:#fff;padding:56px 0}
-.stats .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:32px}
-.stat b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,3vw,2.6rem);letter-spacing:-.02em;color:#fff}
-.stat b i{font-style:normal;color:var(--gold)}
-.stat span{font-size:.85rem;color:#AEB6C8}
-
-/* ---------- sections ---------- */
-section.block{padding:84px 0}
-.sec-head{max-width:640px;margin-bottom:48px}
-.sec-head .kicker{display:inline-flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--maroon);margin-bottom:14px}
-.sec-head .kicker::before{content:"";width:26px;height:2px;background:var(--maroon)}
-.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.12;letter-spacing:-.015em}
-.sec-head p{color:var(--ink-2);margin-top:12px;font-size:1.05rem}
 
 /* product grid */
 .products{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
@@ -113,7 +50,7 @@ section.block{padding:84px 0}
 
 /* journey strip */
 .journey{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;margin-top:8px}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:24px}
 .era{border-top:2px solid var(--line);padding-top:16px}
 .era b{display:block;font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--maroon)}
 .era p{font-size:.82rem;color:var(--ink-2);margin-top:6px}
@@ -135,48 +72,23 @@ section.block{padding:84px 0}
 .store{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:10px 18px;text-decoration:none;color:#fff;font-size:.85rem;font-weight:600}
 .store:hover{background:rgba(255,255,255,.1)}
 .store small{display:block;font-weight:400;font-size:.68rem;color:#F3D9E0}
-.phoneframe{justify-self:center;width:230px;border:6px solid rgba(255,255,255,.85);border-radius:34px;background:rgba(255,255,255,.08);padding:18px 16px;backdrop-filter:blur(4px)}
+.phoneframe{justify-self:center;width:230px;border:6px solid rgba(255,255,255,.85);border-radius:34px;background:rgba(255,255,255,.08);padding:18px 16px}
 .phoneframe .row{display:flex;justify-content:space-between;font-size:.78rem;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.22)}
 .phoneframe .row:last-child{border-bottom:none}
 .phoneframe .row b{font-family:var(--serif)}
 
-/* footer */
-footer{background:var(--ink);color:#AEB6C8;padding:64px 0 32px;font-size:.9rem}
-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid #2A3550}
-footer h3{color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
-footer ul{list-style:none}
-footer li{margin-bottom:9px}
-footer a{color:#C9CFDD;text-decoration:none}
-footer a:hover{color:#fff;text-decoration:underline}
-footer .brandline{font-family:var(--serif);color:#fff;font-size:1.3rem;font-weight:700;margin-bottom:10px}
-footer .legal{display:flex;justify-content:space-between;gap:16px;padding-top:24px;flex-wrap:wrap;font-size:.8rem}
-footer .legal a{color:#8B94A9}
-
-/* responsive */
 @media (max-width:960px){
-  .hero .wrap{grid-template-columns:1fr;gap:40px}
-  .stats .wrap{grid-template-columns:repeat(2,1fr);gap:28px}
+  .hero .wrap{grid-template-columns:1fr;gap:36px}
+  .hero-3d{height:340px}
   .products{grid-template-columns:1fr 1fr}
   .timeline{grid-template-columns:repeat(3,1fr)}
   .voices{grid-template-columns:1fr}
   .appband .wrap{grid-template-columns:1fr}
   .phoneframe{display:none}
-  footer .cols{grid-template-columns:1fr 1fr}
-  nav.main{display:none}
-  nav.main.open{display:flex;position:absolute;top:72px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;padding:16px 24px}
-  .menu-toggle{display:inline-flex;margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;font-size:.85rem;cursor:pointer}
-  .nav .login{display:none}
-  .nav .btn-primary{display:none}
 }
 @media (max-width:600px){
   .products{grid-template-columns:1fr}
   .timeline{grid-template-columns:1fr 1fr}
-  footer .cols{grid-template-columns:1fr}
-  .utility nav{display:none}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
-  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -187,8 +99,8 @@ footer .legal a{color:#8B94A9}
     <a class="phone" href="tel:1800313123">1800 313 1231</a>
     <nav>
       <a href="invest.html">Calculators</a>
-      <a href="about.html">About Us</a>
-      <a href="#" aria-label="Branch locator">Branch Locator</a>
+      <a href="about.html">Our Story</a>
+      <a href="https://www.bajajcapital.com/help-centre">Branch Locator</a>
     </nav>
   </div>
 </div>
@@ -199,14 +111,14 @@ footer .legal a{color:#8B94A9}
       <span class="mark">B</span>
       <span>BajajCapital<small>Since 1964</small></span>
     </a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="mainnav" onclick="const n=document.getElementById('mainnav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
     <nav class="main" id="mainnav" aria-label="Primary">
-      <a href="invest.html" aria-current="page">Invest</a>
+      <a href="invest.html">Invest</a>
       <a href="invest.html#insurance">Insurance</a>
       <a href="invest.html#tools">Tools</a>
       <a href="about.html">Our Story</a>
     </nav>
-    <a class="btn btn-ghost login" href="https://sso.bajajcapital.com/sign-in">Log in</a>
+    <a class="btn btn-ghost" href="https://sso.bajajcapital.com/sign-in">Log in</a>
     <a class="btn btn-primary" href="invest.html#start">Start investing</a>
   </div>
 </header>
@@ -230,17 +142,9 @@ footer .legal a{color:#8B94A9}
       </div>
     </div>
 
-    <aside class="ledger" aria-label="BajajCapital at a glance">
-      <span class="stamp">EST. 1964</span>
-      <h2>The ledger <span>updated daily</span></h2>
-      <dl>
-        <div class="row hl"><dt>Years of experience</dt><dd><span data-count="61">0</span>+</dd></div>
-        <div class="row hl"><dt>Assets under advice</dt><dd>₹<span data-count="150000">0</span>+ Cr</dd></div>
-        <div class="row"><dt>Wealth community</dt><dd><span data-count="41">0</span>+ lakh investors</dd></div>
-        <div class="row"><dt>Branches across</dt><dd><span data-count="100">0</span>+ cities</dd></div>
-        <div class="row"><dt>Product families</dt><dd>12+</dd></div>
-      </dl>
-    </aside>
+    <div class="hero-3d scene-box" id="hero-scene" aria-label="3D animation of a growing stack of coins">
+      <span class="hint">drag-free ambient 3D — move your cursor to explore</span>
+    </div>
   </div>
 </section>
 
@@ -291,7 +195,7 @@ footer .legal a{color:#8B94A9}
         <p>Your gateway to US stocks and ETFs, with global private wealth solutions for cross-border investors.</p>
         <span class="go">Go global →</span>
       </a>
-      <a class="product" href="invest.html#premier">
+      <a class="product" href="invest.html#global">
         <span class="tag gold">Award-winning</span>
         <h3>La Premiér</h3>
         <p>An exclusive range of innovative wealth management solutions for India's elite investors.</p>
@@ -390,7 +294,6 @@ footer .legal a{color:#8B94A9}
           <li><a href="invest.html#tools">SIP Planner</a></li>
           <li><a href="invest.html#tools">Lumpsum Calculator</a></li>
           <li><a href="invest.html#tools">Retirement Planner</a></li>
-          <li><a href="invest.html#tools">Crorepati Calculator</a></li>
         </ul>
       </div>
       <div>
@@ -410,29 +313,30 @@ footer .legal a{color:#8B94A9}
   </div>
 </footer>
 
-<script>
-// count-up on the ledger figures, once, respecting reduced motion
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmt = n => n.toLocaleString('en-IN');
-const counters = document.querySelectorAll('[data-count]');
-if (reduce) {
-  counters.forEach(el => el.textContent = fmt(+el.dataset.count));
-} else {
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target, target = +el.dataset.count, t0 = performance.now();
-      const tick = t => {
-        const p = Math.min((t - t0) / 1400, 1);
-        el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      io.unobserve(el);
-    });
-  }, { threshold: .6 });
-  counters.forEach(el => io.observe(el));
-}
-</script>
+<!-- Chatbot -->
+<button class="chat-fab" id="chat-fab" aria-label="Open chat assistant"><span aria-hidden="true">💬</span><span class="badge"></span></button>
+<div class="chat-panel" id="chat-panel" hidden role="dialog" aria-label="Chat assistant">
+  <div class="chat-head">
+    <span class="dot">B</span>
+    <span><b>BajajCapital Assistant</b><span>Typically replies instantly</span></span>
+    <button class="close" id="chat-close" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite"></div>
+  <div class="chat-chips">
+    <button data-q="How do I start a SIP?">Start a SIP</button>
+    <button data-q="Tell me about insurance">Insurance</button>
+    <button data-q="Retirement planning">Retirement</button>
+    <button data-q="How do I contact an advisor?">Talk to an advisor</button>
+  </div>
+  <form class="chat-input" onsubmit="return false">
+    <input type="text" id="chat-input" placeholder="Ask about SIP, insurance, FD…" autocomplete="off">
+    <button type="button" id="chat-send">Send</button>
+  </form>
+</div>
+
+<script src="assets/vendor/three.min.js"></script>
+<script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"><\/script>')</script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/scenes.js"></script>
 </body>
 </html>

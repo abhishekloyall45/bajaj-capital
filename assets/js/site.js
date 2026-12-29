@@ -1,0 +1,177 @@
+/* ============================================================
+   BajajCapital redesign — shared behaviour
+   1. Chatbot (rule-based, answers from a knowledge base)
+   2. 3D helpers (Three.js scenes, graceful degradation)
+   3. Count-up figures
+   ============================================================ */
+
+/* ---------------- mobile menu ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('.menu-toggle');
+  if (!t) return;
+  const nav = document.getElementById('mainnav');
+  const open = nav.classList.toggle('open');
+  t.setAttribute('aria-expanded', open);
+});
+
+/* ---------------- count-up figures ---------------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtIN = n => Math.round(n).toLocaleString('en-IN');
+const counters = document.querySelectorAll('[data-count]');
+if (counters.length) {
+  if (reduceMotion) {
+    counters.forEach(el => el.textContent = fmtIN(+el.dataset.count));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target, target = +el.dataset.count, t0 = performance.now();
+        const tick = t => {
+          const p = Math.min((t - t0) / 1400, 1);
+          el.textContent = fmtIN(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        io.unobserve(el);
+      });
+    }, { threshold: .6 });
+    counters.forEach(el => io.observe(el));
+  }
+}
+
+/* ============================================================
+   Chatbot
+   ============================================================ */
+const KB = [
+  { k: ['sip', 'mutual fund', 'mf', 'invest monthly', 'systematic'],
+    a: 'You can start a SIP from as little as ₹100/month across 30+ fund houses. Log in to <a href="https://mf.bajajcapital.com/app/#/login" target="_blank" rel="noopener">Ameya</a> or try our <a href="invest.html#tools">SIP calculator</a> to see what your money could grow to.' },
+  { k: ['insurance', 'health', 'term', 'policy', 'car insurance', 'bike', 'pet'],
+    a: 'BajajCapital Insurance protects over a million families. Health plans save tax under Section 80D; term, motor, two-wheeler and even pet insurance are available. Browse options on <a href="invest.html#insurance">our insurance page</a>.' },
+  { k: ['fd', 'fixed deposit', 'deposit', 'interest', 'bond', 'ncd'],
+    a: 'We pioneered the Company Fixed Deposit in India in 1965. High-rated corporate FDs and bonds are available at <a href="https://fd.bajajcapital.com/" target="_blank" rel="noopener">fd.bajajcapital.com</a> and <a href="https://bonds.bajajcapital.com/" target="_blank" rel="noopener">bonds.bajajcapital.com</a>.' },
+  { k: ['retire', 'retirement', 'nps', 'pension'],
+    a: 'A good rule of thumb: replace 70–90% of your pre-retirement income. Try the <a href="invest.html#tools">Retirement Goal calculator</a>, or open an NPS account at <a href="https://nps.bajajcapital.com/" target="_blank" rel="noopener">nps.bajajcapital.com</a>.' },
+  { k: ['global', 'us stock', 'etf', 'nri', 'foreign'],
+    a: 'Bajaj Capital Global Markets is your gateway to US stocks and ETFs — see <a href="https://globalmarkets.bajajcapital.com/" target="_blank" rel="noopener">globalmarkets.bajajcapital.com</a>. Cross-border wealth planning is handled by our Global Private Wealth team.' },
+  { k: ['loan', 'borrow', 'against securities', 'liquidity'],
+    a: 'You can borrow against your mutual funds, bonds and shares with a Loan Against Securities — no need to unwind investments. Check eligibility at <a href="https://loan.bajajcapital.com/loan-against-securities" target="_blank" rel="noopener">loan.bajajcapital.com</a>.' },
+  { k: ['calculator', 'calculate', 'compute', 'tool'],
+    a: 'We have three working calculators on the <a href="invest.html#tools">Invest page</a>: SIP Planner, Lumpsum and Retirement Goal. Move the sliders and watch the numbers update.' },
+  { k: ['app', 'download', 'mobile', 'android', 'ios'],
+    a: 'The BajajCapital app (Ameya) tracks every holding, policy and renewal in one place. Get it on <a href="https://play.google.com/store/apps/details?id=com.bajajcapital.investments" target="_blank" rel="noopener">Google Play</a> or the <a href="https://apps.apple.com/in/app/ameya/id6741098441" target="_blank" rel="noopener">App Store</a>.' },
+  { k: ['login', 'sign in', 'password', 'account'],
+    a: 'You can log in to your BajajCapital account at <a href="https://sso.bajajcapital.com/sign-in" target="_blank" rel="noopener">sso.bajajcapital.com</a>. If you cannot access your account, call 1800 313 1231.' },
+  { k: ['branch', 'office', 'locate', 'visit', 'address'],
+    a: 'We have branches across 100+ cities. Find your nearest one on the <a href="https://www.bajajcapital.com/help-centre" target="_blank" rel="noopener">Help Centre</a>, or call 1800 313 1231 (Mon–Sat, 10 AM – 6 PM).' },
+  { k: ['contact', 'call', 'phone', 'email', 'talk', 'advisor', 'callback', 'expert'],
+    a: 'You can reach us at <a href="tel:1800313123">1800 313 1231</a> (Mon–Sat, 10 AM – 6 PM), email <a href="mailto:contactus@bajajcapital.com">contactus@bajajcapital.com</a>, or leave your details in the <a href="invest.html#start">callback form</a> and a relationship manager will call you.' },
+  { k: ['la premier', 'premier', 'hni', 'elite', 'private wealth'],
+    a: 'La Premiér is our exclusive wealth management arm for elite investors — an ET Edge Best Brands winner. Ask about it via the <a href="invest.html#start">callback form</a> and we will connect you with a dedicated relationship manager.' },
+  { k: ['about', 'history', 'founded', 'story', 'experience', 'old'],
+    a: 'BajajCapital was founded in 1964 with India\u2019s first Investment Centre in New Delhi. We pioneered the Company Fixed Deposit in 1965 and today advise 41 lakh+ investors across 100+ cities. Read the full <a href="about.html">story here</a>.' },
+  { k: ['hello', 'hi', 'hey', 'namaste'],
+    a: 'Namaste! I am the BajajCapital assistant. Ask me about SIPs, insurance, fixed deposits, retirement, loans or how to contact an advisor.' },
+];
+
+const FALLBACK = 'I can help with mutual funds & SIP, insurance, fixed deposits & bonds, retirement & NPS, global investing, loans, calculators, the app, or contacting an advisor. What would you like to know?';
+
+function botAnswer(text) {
+  const t = text.toLowerCase();
+  let best = null, bestScore = 0;
+  for (const entry of KB) {
+    const score = entry.k.reduce((s, kw) => t.includes(kw) ? s + kw.length : s, 0);
+    if (score > bestScore) { bestScore = score; best = entry; }
+  }
+  return best ? best.a : FALLBACK;
+}
+
+function initChatbot() {
+  const fab = document.getElementById('chat-fab');
+  const panel = document.getElementById('chat-panel');
+  if (!fab || !panel) return;
+  const log = document.getElementById('chat-log');
+  const input = document.getElementById('chat-input');
+  let greeted = false;
+
+  const add = (html, who) => {
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.innerHTML = html;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  };
+
+  const ask = text => {
+    if (!text.trim()) return;
+    add(text.replace(/</g, '&lt;'), 'user');
+    input.value = '';
+    setTimeout(() => add(botAnswer(text), 'bot'), 350);
+  };
+
+  const open = () => {
+    panel.hidden = false;
+    if (!greeted) {
+      greeted = true;
+      add('Namaste! I am the BajajCapital assistant. How can I help you today?', 'bot');
+    }
+    input.focus();
+  };
+  const close = () => { panel.hidden = true; };
+
+  fab.addEventListener('click', () => panel.hidden ? open() : close());
+  document.getElementById('chat-close').addEventListener('click', close);
+  document.getElementById('chat-send').addEventListener('click', () => ask(input.value));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(input.value); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+
+  document.querySelectorAll('.chat-chips button').forEach(b =>
+    b.addEventListener('click', () => ask(b.dataset.q)));
+}
+document.addEventListener('DOMContentLoaded', initChatbot);
+
+/* ============================================================
+   3D helpers — Three.js scenes with graceful degradation.
+   Each scene: window.__scene3D(id, mountEl, buildFn)
+   buildFn(THREE) returns { scene, camera, tick(t) }
+   ============================================================ */
+window.scene3D = function (id, mountSel, buildFn) {
+  const mount = document.querySelector(mountSel);
+  if (!mount) return;
+  if (typeof THREE === 'undefined') { mount.innerHTML = '<div class="scene-fallback">3D view unavailable offline — the content below works as normal.</div>'; return; }
+  try {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    mount.appendChild(renderer.domElement);
+    renderer.domElement.classList.add('scene');
+
+    const built = buildFn(THREE);
+    const { scene, camera, tick } = built;
+    let w = 0, h = 0;
+
+    const resize = () => {
+      w = mount.clientWidth; h = mount.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    new ResizeObserver(resize).observe(mount);
+
+    if (reduceMotion) {
+      tick(0);
+      renderer.render(scene, camera);
+    } else {
+      const clock = new THREE.Clock();
+      let visible = true;
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0 }).observe(mount);
+      renderer.setAnimationLoop(() => {
+        if (!visible) return;
+        tick(clock.getElapsedTime());
+        renderer.render(scene, camera);
+      });
+    }
+    window['__scene3D_' + id] = true;
+  } catch (err) {
+    mount.innerHTML = '<div class="scene-fallback">3D view unavailable on this device — everything else works as normal.</div>';
+  }
+};
