@@ -202,10 +202,36 @@ function kbExcerpt(page, query, maxParas = 3) {
   return picked.join('\n\n').slice(0, 2200);
 }
 
+/* Detect greetings (hi, hello, namaste, etc.) */
+function isGreeting(text) {
+  const t = text.trim().toLowerCase();
+  return /^(hi|hello|hey|namaste|namaskar|good morning|good afternoon|good evening|greetings|yo|sup|hola|salaam|sat sri akal)\b/i.test(t);
+}
+
+/* Detect document requests (PPT, PDF, doc, file, download, share document) */
+function isDocumentRequest(text) {
+  const t = text.toLowerCase();
+  return /\b(ppt|pptx|pdf|doc|docx|document|file|download|share.*document|send.*file|attachment|spreadsheet|excel|xlsx)\b/i.test(t);
+}
+
 /* Build the question sent to the workspace: ask in the user's language,
    with an explicit instruction so the AI replies in kind, plus grounded
    context from bajajcapital.com when we have a confident match. */
 function buildPrompt(text, hindi) {
+  /* Handle greetings */
+  if (isGreeting(text)) {
+    return hindi
+      ? 'नमस्ते! मैं बजाज कैपिटल का सहायक हूँ। मैं म्यूचुअल फंड, SIP, बीमा, एफडी, बॉन्ड, सेवानिवृत्ति योजना, लोन, या सलाहकार से संपर्क में आपकी मदद कर सकता हूँ। आप क्या जानना चाहेंगे?'
+      : 'Hello! I am the BajajCapital assistant. I can help you with mutual funds, SIP, insurance, fixed deposits, bonds, retirement planning, loans, or connecting with an advisor. What would you like to know?';
+  }
+
+  /* Refuse document requests */
+  if (isDocumentRequest(text)) {
+    return hindi
+      ? 'मैं दस्तावेज साझा नहीं कर सकता। मैं आपकी म्यूचुअल फंड, SIP, बीमा, एफडी, बॉन्ड, सेवानिवृत्ति, लोन, या सलाहकार से संपर्क के बारे में जानकारी प्रदान कर सकता हूँ। कृपया अपने वित्तीय प्रश्न पूछें।'
+      : 'I am not allowed to share documents. I can provide information about mutual funds, SIP, insurance, fixed deposits, bonds, retirement planning, loans, or connecting with an advisor. Please ask your financial question.';
+  }
+
   let prompt = text;
   const page = kbSearch(text);
   if (page) {
