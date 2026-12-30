@@ -175,19 +175,31 @@ function kbSearch(query) {
 /* boilerplate lines that appear on every scraped page — never excerpt them */
 const KB_NOISE = /cookie|acknowledge and consent|By continuing|Terms & Conditions|Terms and Conditions|Privacy Policy|consent and agree|Select a product|Email Address|Mobile Number|\(optional\)|Continue$/i;
 
-function kbExcerpt(page, query) {
-  /* Pull the most query-relevant paragraph out of a page's text. */
+/* Return the top 2-3 most relevant paragraphs from a page, stitched together.
+   Gives the AI more context to produce a richer, more accurate answer. */
+function kbExcerpt(page, query, maxParas = 3) {
   const words = kbTokenize(query).filter(w => w.length > 3);
   const paras = page.text.split('\n').filter(l => l.length > 40 && !KB_NOISE.test(l));
-  let best = null, bestScore = -1;
-  for (const para of paras) {
+  if (!paras.length) return '';
+  /* score each paragraph by keyword overlap */
+  const scored = paras.map(para => {
     const low = para.toLowerCase();
     let s = 0;
     for (const w of words) if (low.includes(w)) s++;
-    if (s > bestScore) { bestScore = s; best = para; }
+    return { para, score: s };
+  }).sort((a, b) => b.score - a.score);
+  /* take top N paragraphs, deduplicate near-identical ones */
+  const picked = [];
+  for (const { para } of scored) {
+    if (picked.length >= maxParas) break;
+    const isDupe = picked.some(p => {
+      const a = para.slice(0, 80).toLowerCase();
+      const b = p.slice(0, 80).toLowerCase();
+      return a === b;
+    });
+    if (!isDupe) picked.push(para);
   }
-  const excerpt = (bestScore > 0 && best) ? best : paras.slice(0, 3).join(' ');
-  return excerpt.slice(0, 1400);
+  return picked.join('\n\n').slice(0, 2200);
 }
 
 /* Build the question sent to the workspace: ask in the user's language,
@@ -197,11 +209,11 @@ function buildPrompt(text, hindi) {
   let prompt = text;
   const page = kbSearch(text);
   if (page) {
-    prompt += '\n\n[Context from bajajcapital.com — ' + page.title.replace(/`/g, '') + ' (' + page.url + '):\n' + kbExcerpt(page, text) + ']';
+    prompt += '\n\n[Context from bajajcapital.com — ' + page.title.replace(/`/g, '') + ' (' + page.url + '):\n' + kbExcerpt(page, text, 3) + ']';
   }
   const langInstruction = hindi
-    ? '\n\n(कृपया सीधा जवाब दें, "दस्तावेजों के आधार पर" या इसी तरह का वाक्यांश न लिखें।)'
-    : '\n\n(Please answer directly without phrases like "Based on the documents" or "According to the provided context".)';
+    ? '\n\n(कृपया सीधा और विस्तृत जवाब दें — 2-4 वाक्यों में, "दस्तावेजों के आधार पर" या इसी तरह का वाक्यांश न लिखें।)'
+    : '\n\n(Please answer directly and helpfully in 2-4 sentences, without phrases like "Based on the documents" or "According to the provided context".)';
   return prompt + langInstruction;
 }
 
