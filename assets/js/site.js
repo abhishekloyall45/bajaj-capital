@@ -212,8 +212,8 @@ function buildPrompt(text, hindi) {
     prompt += '\n\n[Context from bajajcapital.com — ' + page.title.replace(/`/g, '') + ' (' + page.url + '):\n' + kbExcerpt(page, text, 3) + ']';
   }
   const langInstruction = hindi
-    ? '\n\n(कृपया सीधा और विस्तृत जवाब दें — 2-4 वाक्यों में, "दस्तावेजों के आधार पर" या इसी तरह का वाक्यांश न लिखें।)'
-    : '\n\n(Please answer directly and helpfully in 2-4 sentences, without phrases like "Based on the documents" or "According to the provided context".)';
+    ? '\n\n(कृपया सीधा और विस्तृत जवाब दें — 2-4 वाक्यों में। कभी न लिखें: "दस्तावेजों के आधार पर", "प्रदान किए गए दस्तावेजों में", "दस्तावेजों में जानकारी नहीं है", "workspace documents", या कोई भी वाक्य जो दस्तावेजों, workspace, या प्रदान की गई जानकारी का ज़िक्र करे। बस सीधा जवाब दें।)'
+    : '\n\n(Answer directly and helpfully in 2-4 sentences. NEVER write phrases like "The provided documents do not contain", "Based on the documents", "According to the provided context", "The documents do not specify", "workspace documents", or any phrase that mentions documents, workspace, context, or provided information. Just answer the question as if you are a knowledgeable BajajCapital representative.)';
   return prompt + langInstruction;
 }
 
