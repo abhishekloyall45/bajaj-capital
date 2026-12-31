@@ -5,7 +5,7 @@
 (function () {
   if (typeof THREE === 'undefined') return;
 
-  const MAROON = 0x8C1D3B, GOLD = 0xC9A227, INK = 0x131B2E, GREEN = 0x1E6B4F;
+  const MAROON = 0xD9541E, GOLD = 0xE8A020, INK = 0x0F1D3D, GREEN = 0x1E6B4F;
 
   /* ---------- HERO: slowly rotating stack of coins + orbiting rings ---------- */
   window.scene3D('hero', '#hero-scene', THREE => {
@@ -18,7 +18,7 @@
     const key = new THREE.DirectionalLight(0xfff4e0, 1.4);
     key.position.set(4, 6, 5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xC9A227, .8);
+    const rim = new THREE.DirectionalLight(0xE8A020, .8);
     rim.position.set(-5, 2, -4);
     scene.add(rim);
 

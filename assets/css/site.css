@@ -1,20 +1,20 @@
 /* ============================================================
    BajajCapital redesign — shared styles
-   Palette: navy ink on warm paper, Bajaj maroon, ledger gold
+   Palette: sunset orange on cool paper, deep blue ink, amber
    Type: Fraunces (display) + Inter (UI)
    ============================================================ */
 :root{
-  --ink:#131B2E;
-  --ink-2:#3E4A63;
-  --paper:#F7F6F2;
+  --ink:#0F1D3D;
+  --ink-2:#41507A;
+  --paper:#FAF7F2;
   --card:#FFFFFF;
-  --line:#E3E0D6;
-  --maroon:#8C1D3B;
-  --maroon-deep:#6E1230;
-  --gold:#C9A227;
+  --line:#E6E1D8;
+  --maroon:#D9541E;
+  --maroon-deep:#A83C12;
+  --gold:#E8A020;
   --green:#1E6B4F;
   --radius:14px;
-  --shadow:0 1px 2px rgba(19,27,46,.05),0 8px 24px rgba(19,27,46,.07);
+  --shadow:0 1px 2px rgba(15,29,61,.05),0 8px 24px rgba(15,29,61,.07);
   --serif:"Fraunces",Georgia,serif;
   --sans:"Inter",system-ui,sans-serif;
 }
@@ -25,12 +25,12 @@ img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 :focus-visible{outline:3px solid var(--maroon);outline-offset:2px;border-radius:4px}
-::selection{background:#F0DCE2}
+::selection{background:#FBE3D4}
 
 /* ---------- utility bar ---------- */
-.utility{background:var(--ink);color:#C9CFDD;font-size:.8125rem}
+.utility{background:var(--ink);color:#C5CDE0;font-size:.8125rem}
 .utility .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px}
-.utility a{color:#E8EBF2;text-decoration:none}
+.utility a{color:#E4E9F4;text-decoration:none}
 .utility a:hover{color:#fff;text-decoration:underline}
 .utility .phone{font-weight:600;letter-spacing:.02em}
 .utility nav{display:flex;gap:18px}
@@ -44,7 +44,7 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(247,246,242,.92);ba
 .brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
 nav.main{margin-left:auto;display:flex;gap:4px}
 nav.main a{padding:9px 14px;border-radius:999px;text-decoration:none;font-size:.925rem;font-weight:500;color:var(--ink-2)}
-nav.main a:hover{background:#EDEAE0;color:var(--ink)}
+nav.main a:hover{background:#F1EBE0;color:var(--ink)}
 nav.main a[aria-current]{color:var(--maroon);font-weight:600}
 .menu-toggle{display:none}
 
@@ -82,44 +82,44 @@ section.block{padding:84px 0;scroll-margin-top:90px}
 .stats .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:32px}
 .stat b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,3vw,2.6rem);letter-spacing:-.02em;color:#fff}
 .stat b i{font-style:normal;color:var(--gold)}
-.stat span{font-size:.85rem;color:#AEB6C8}
+.stat span{font-size:.85rem;color:#A9B4D2}
 
 /* ---------- product rows ---------- */
 .rows{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .row-item{background:var(--card);display:grid;grid-template-columns:220px 1fr auto;gap:24px;align-items:center;padding:26px 28px}
-.row-item:hover{background:#FBFAF6}
+.row-item:hover{background:#FCF9F4}
 .row-item h3{font-family:var(--serif);font-size:1.15rem;font-weight:600}
-.row-item .tag{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--maroon);background:#F6E9ED;padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
-.row-item .tag.gold{color:#7A6110;background:#F5EDD3}
+.row-item .tag{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--maroon);background:#FBE7DB;padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
+.row-item .tag.gold{color:#8A5A0E;background:#FBEFD3}
 .row-item p{font-size:.9rem;color:var(--ink-2)}
 .row-item .go{font-size:.875rem;font-weight:600;color:var(--maroon);text-decoration:none;white-space:nowrap}
 .row-item .go:hover{text-decoration:underline}
 
 /* ---------- footer ---------- */
-footer{background:var(--ink);color:#AEB6C8;padding:64px 0 32px;font-size:.9rem}
-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid #2A3550}
+footer{background:var(--ink);color:#A9B4D2;padding:64px 0 32px;font-size:.9rem}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid #26345C}
 footer h3{color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
 footer ul{list-style:none}
 footer li{margin-bottom:9px}
-footer a{color:#C9CFDD;text-decoration:none}
+footer a{color:#C5CDE0;text-decoration:none}
 footer a:hover{color:#fff;text-decoration:underline}
 footer .brandline{margin-bottom:14px}
 footer .brandline img{height:30px;width:auto;filter:brightness(0) invert(1);opacity:.92}
 footer .legal{display:flex;justify-content:space-between;gap:16px;padding-top:24px;flex-wrap:wrap;font-size:.8rem}
-footer .legal a{color:#8B94A9}
+footer .legal a{color:#8792B0}
 
 /* ============================================================
    Chatbot
    ============================================================ */
-.chat-fab{position:fixed;right:22px;bottom:22px;z-index:90;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));color:#fff;font-size:1.4rem;box-shadow:0 6px 24px rgba(110,18,48,.4);display:grid;place-items:center;transition:transform .15s ease}
+.chat-fab{position:fixed;right:22px;bottom:22px;z-index:90;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));color:#fff;font-size:1.4rem;box-shadow:0 6px 24px rgba(168,60,18,.4);display:grid;place-items:center;transition:transform .15s ease}
 .chat-fab:hover{transform:scale(1.06)}
 .chat-fab .badge{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--paper)}
-.chat-panel{position:fixed;right:22px;bottom:94px;z-index:91;width:min(370px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 48px rgba(19,27,46,.22);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
+.chat-panel{position:fixed;right:22px;bottom:94px;z-index:91;width:min(370px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 48px rgba(15,29,61,.22);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
 .chat-panel[hidden]{display:flex;opacity:0;transform:scale(.9) translateY(12px);pointer-events:none}
 .chat-head{background:linear-gradient(120deg,var(--maroon),var(--maroon-deep));color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
 .chat-head .dot{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-family:var(--serif);font-weight:700}
 .chat-head b{display:block;font-size:.95rem}
-.chat-head span{font-size:.72rem;color:#F3D9E0}
+.chat-head span{font-size:.72rem;color:#FADFCB}
 .chat-head .close{margin-left:auto;background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;padding:4px 8px}
 .chat-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:340px;background:var(--paper)}
 .msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:.875rem;line-height:1.5}
@@ -127,7 +127,7 @@ footer .legal a{color:#8B94A9}
 .msg.user{background:var(--ink);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
 .msg a{color:var(--maroon);font-weight:600}
 .msg.user a{color:var(--gold)}
-.msg code{font-size:.78rem;background:#EDEAE0;padding:2px 6px;border-radius:6px;word-break:break-all}
+.msg code{font-size:.78rem;background:#F1EBE0;padding:2px 6px;border-radius:6px;word-break:break-all}
 .dots{display:inline-flex;gap:4px;padding:4px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--ink-2);animation:dots 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}
