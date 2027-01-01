@@ -1,16 +1,12 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "builds": [
-    {
-      "src": "vercel/api/proxy.js",
-      "use": "@vercel/node"
-    }
+    { "src": "backend/server.js", "use": "@vercel/node" }
   ],
   "routes": [
-    {
-      "src": "/api/proxy",
-      "methods": ["POST", "OPTIONS"],
-      "dest": "/vercel/api/proxy.js"
-    }
+    { "src": "/api/(.*)", "dest": "/backend/server.js" },
+    { "src": "/admin", "dest": "/backend/server.js" },
+    { "src": "/(.*)", "dest": "/backend/server.js" }
   ]
 }

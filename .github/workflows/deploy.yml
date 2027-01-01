@@ -24,7 +24,8 @@ jobs:
         run: |
           cat > assets/js/config.js <<EOF
           window.BC_CONFIG = {
-            zenithApiKey: "${{ secrets.ZENITH_API_KEY }}"
+            zenithApiKey: "${{ secrets.ZENITH_API_KEY }}",
+            apiUrl: "https://bajaj-capital-backend.vercel.app/api/chat"
           };
           EOF
 

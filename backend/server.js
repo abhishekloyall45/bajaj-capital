@@ -21,8 +21,11 @@ const ZENITH_KEY = process.env.ZENITH_API_KEY || '';
 const WORKSPACE_ID = process.env.ZENITH_WORKSPACE_ID || '8c19d1c84f564204897d912ba04b6652';
 
 const ROOT = path.resolve(__dirname, '..');
-const DATA_DIR = process.env.BC_DATA_DIR || path.join(__dirname, 'data');
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+/* better-sqlite3 needs a writable disk. Vercel serverless only allows /tmp,
+   so on serverless the DB lives there (ephemeral while the instance is warm). */
+const SERVERLESS = !!process.env.VERCEL;
+const DATA_DIR = process.env.BC_DATA_DIR || (SERVERLESS ? '/tmp' : path.join(__dirname, 'data'));
+if (!fs.existsSync(DATA_DIR)) { try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {} }
 
 /* ---------------- database ---------------- */
 const db = new Database(path.join(DATA_DIR, 'bajaj.db'));
@@ -302,14 +305,17 @@ app.get('/admin', (req, res) => {
   res.type('html').send(ADMIN_HTML);
 });
 
-/* ---------------- static site ---------------- */
-app.use(express.static(ROOT, { extensions: ['html'] }));
-
-app.listen(PORT, () => {
+/* ---------------- static site & listen ---------------- */
+if (!SERVERLESS) {
+  app.use(express.static(ROOT, { extensions: ['html'] }));
+  app.listen(PORT, () => {
   console.log(`BajajCapital backend on http://localhost:${PORT}`);
   console.log(`  Admin dashboard: http://localhost:${PORT}/admin (key: ${ADMIN_KEY === 'bajaj-admin' ? 'bajaj-admin â€” change via BC_ADMIN_KEY env var' : '(set)'})`);
   console.log(`  ZenithAI upstream: ${ZENITH_URL} ${ZENITH_KEY ? '(server key set)' : '(uses client X-API-Key)'}`);
-});
+  });
+} else {
+  module.exports = app;
+}
 
 /* ---------------- dashboard HTML (single file) ---------------- */
 const ADMIN_HTML = `<!doctype html>
