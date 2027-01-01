@@ -452,6 +452,43 @@ function initChatbot() {
 document.addEventListener('DOMContentLoaded', initChatbot);
 
 /* ============================================================
+   Site content overrides — fetched from the backend settings
+   store (admin panel "Page content"). Applied silently; if the
+   fetch fails the static page content stays as-is.
+   ============================================================ */
+(function applySiteContent() {
+  const map = {
+    home_title: ['[data-content="home_title"]'],
+    home_sub: ['[data-content="home_sub"]'],
+    home_cta: ['[data-content="home_cta"]'],
+    invest_title: ['[data-content="invest_title"]'],
+    invest_sub: ['[data-content="invest_sub"]'],
+    about_title: ['[data-content="about_title"]'],
+    about_sub: ['[data-content="about_sub"]']
+  };
+  fetch(((window.BC_CONFIG && window.BC_CONFIG.apiUrl) || 'http://localhost:8080/api/chat').replace(/\/api\/chat\/?$/, '') + '/api/settings')
+    .then(r => r.ok ? r.json() : null)
+    .then(s => {
+      if (!s) return;
+      for (const [key, sels] of Object.entries(map)) {
+        const val = s[key];
+        if (!val) continue;
+        sels.forEach(sel => document.querySelectorAll(sel).forEach(el => { el.textContent = val; }));
+      }
+      /* announcement banner */
+      if (s.announcement && s.announcement_visible !== '0') {
+        const bar = document.createElement('div');
+        bar.className = 'announce-bar';
+        bar.textContent = s.announcement;
+        document.body.prepend(bar);
+      }
+      /* document title */
+      if (s.site_title) document.title = s.site_title;
+    })
+    .catch(() => {});
+})();
+
+/* ============================================================
    3D helpers — Three.js scenes with graceful degradation.
    Each scene: window.__scene3D(id, mountEl, buildFn)
    buildFn(THREE) returns { scene, camera, tick(t) }

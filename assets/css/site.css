@@ -18,6 +18,8 @@
   --serif:"Fraunces",Georgia,serif;
   --sans:"Inter",system-ui,sans-serif;
 }
+/* announcement banner injected by site.js when set in the admin panel */
+.announce-bar{background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-size:.875rem;font-weight:500;letter-spacing:.01em}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}

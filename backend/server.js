@@ -265,15 +265,16 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
 });
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const body = req.body || {};
-  const allowed = ['site_title', 'contact_phone', 'contact_email', 'announcement', 'announcement_visible'];
+  const allowed = ['site_title', 'contact_phone', 'contact_email', 'announcement', 'announcement_visible',
+    'home_title', 'home_sub', 'home_cta', 'invest_title', 'invest_sub', 'about_title', 'about_sub'];
   for (const k of allowed) {
     if (body[k] !== undefined) setSetting.run(k, String(body[k]).slice(0, 500));
   }
   res.json({ ok: true });
 });
-/* public settings read (announcement banner etc.) */
+/* public settings read (announcement banner, page headlines etc.) */
 app.get('/api/settings', (req, res) => {
-  const rows = db.prepare("SELECT key,value FROM settings WHERE key IN ('announcement','announcement_visible','contact_phone','contact_email')").all();
+  const rows = db.prepare("SELECT key,value FROM settings WHERE key IN ('announcement','announcement_visible','contact_phone','contact_email','home_title','home_sub','home_cta','invest_title','invest_sub','about_title','about_sub')").all();
   res.json(Object.fromEntries(rows.map(r => [r.key, r.value])));
 });
 
@@ -321,210 +322,431 @@ if (!SERVERLESS) {
 const ADMIN_HTML = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BajajCapital — Admin Console</title>
+<title>BajajCapital — Admin</title>
 <style>
-  :root{--ink:#0F1D3D;--orange:#D9541E;--paper:#F4F5F7;--line:#E2E4E9;--muted:#41507A;--green:#1E6B4F;--red:#B42318}
+  :root{
+    --green:#2FB56B;--green-deep:#1E9A57;--green-dark:#178047;
+    --ink:#1F2A37;--muted:#6B7280;--line:#E5E7EB;--bg:#F3F4F6;--card:#FFFFFF;
+    --blue:#2563EB;--red:#DC2626;--amber:#F59E0B;--pink:#E0447C;--teal:#0EA5A5;
+    --sidebar-w:230px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--paper);color:var(--ink)}
-  header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-  header h1{font-size:1.05rem;margin:0;font-weight:600;margin-right:auto}
-  header input{padding:8px 12px;border-radius:8px;border:1px solid #26345C;background:#1A2A52;color:#fff;min-width:160px}
-  header button{padding:8px 16px;border-radius:8px;border:none;background:var(--orange);color:#fff;font-weight:600;cursor:pointer}
-  main{max-width:1200px;margin:20px auto;padding:0 16px 60px}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
-  .card b{display:block;font-size:1.7rem}
-  .card span{font-size:.78rem;color:var(--muted)}
-  .bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-  .bar input[type=search]{padding:8px 12px;border-radius:8px;border:1px solid var(--line);min-width:220px}
-  .bar .spacer{flex:1}
-  .bar button{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;font-size:.85rem}
-  .bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .bar button.danger{border-color:#F0C8C4;color:var(--red)}
-  .bar button.exp{border-color:#CDD5E4;color:var(--muted)}
-  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.83rem}
-  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:#EEF0F4;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  /* ---------- login gate ---------- */
+  #gate{position:fixed;inset:0;background:linear-gradient(135deg,#1E9A57,#7CCB51);display:grid;place-items:center;z-index:100}
+  #gate .box{background:#fff;border-radius:16px;padding:36px;width:min(360px,90vw);box-shadow:0 24px 64px rgba(0,0,0,.25);text-align:center}
+  #gate h1{margin:0 0 6px;font-size:1.3rem}
+  #gate p{margin:0 0 18px;color:var(--muted);font-size:.85rem}
+  #gate input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:12px}
+  #gate button{width:100%;padding:11px;border:none;border-radius:10px;background:var(--green);color:#fff;font-weight:600;font-size:1rem;cursor:pointer}
+  #gate .err{color:var(--red);font-size:.8rem;min-height:1.2em;margin-bottom:8px}
+  /* ---------- layout ---------- */
+  #app{display:none}
+  .layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+  aside{background:linear-gradient(180deg,#2FB56B 0%,#6FBF4F 100%);color:#fff;padding:18px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+  aside .logo{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:1.5rem;padding:0 22px 18px;border-bottom:1px solid rgba(255,255,255,.25);margin-bottom:10px}
+  aside .group{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75;padding:16px 22px 6px}
+  aside a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:9px 22px;font-size:.88rem;border-left:3px solid transparent;cursor:pointer}
+  aside a:hover{background:rgba(255,255,255,.12)}
+  aside a.on{background:rgba(255,255,255,.22);border-left-color:#fff;font-weight:600}
+  aside .ico{width:18px;text-align:center;opacity:.9}
+  main{padding:0}
+  /* topbar */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+  .topbar h1{font-size:1.15rem;margin:0;font-weight:600}
+  .topbar .sub{color:var(--muted);font-size:.8rem;margin:2px 0 0}
+  .topbar .spacer{flex:1}
+  .pill{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ink)}
+  .pill.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pill.green{background:var(--green);border-color:var(--green);color:#fff}
+  .pill.danger{background:#fff;border-color:#F3C1C1;color:var(--red)}
+  .content{padding:22px 26px 60px;max-width:1280px}
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}
+  .stat .bubble{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:#fff;flex:none}
+  .stat b{display:block;font-size:1.6rem;line-height:1.1}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  .stat .delta{font-size:.72rem;font-weight:600}
+  .up{color:var(--green-deep)}.down{color:var(--red)}
+  /* panels */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static;height:auto}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .panel .head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .panel .head h2{font-size:.95rem;margin:0;font-weight:600;flex:1}
+  .panel .head .dot{width:10px;height:10px;border-radius:50%}
+  .panel .body{padding:16px 18px}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#FAFAFB}
   tr:last-child td{border-bottom:none}
-  td.wrap{max-width:320px;word-break:break-word}
-  .ok{color:var(--green);font-weight:600}.fail{color:var(--red);font-weight:600}
-  .empty{padding:28px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:12px}
-  .acts{white-space:nowrap}
-  .acts button{padding:4px 9px;margin-right:4px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.78rem}
-  .acts button.del{color:var(--red);border-color:#F0C8C4}
-  dialog{border:none;border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(15,29,61,.3);max-width:560px;width:calc(100% - 32px)}
-  dialog::backdrop{background:rgba(15,29,61,.45)}
+  td.wrap{max-width:300px;word-break:break-word}
+  .ok{color:var(--green-deep);font-weight:600}.fail{color:var(--red);font-weight:600}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  .search{padding:7px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:200px}
+  /* bars & sparkline */
+  .bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+  .bars .b{flex:1;background:linear-gradient(180deg,#2FB56B,#7CCB51);border-radius:6px 6px 0 0;min-height:2px;position:relative}
+  .bars .b:hover::after{content:attr(data-n);position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.68rem;padding:2px 7px;border-radius:6px;white-space:nowrap}
+  .barlabels{display:flex;gap:6px;margin-top:6px}
+  .barlabels span{flex:1;text-align:center;font-size:.62rem;color:var(--muted)}
+  .progress{height:8px;background:#EEF0F4;border-radius:99px;overflow:hidden;margin-top:6px}
+  .progress i{display:block;height:100%;background:var(--blue);border-radius:99px}
+  /* timeline */
+  .timeline{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+  .timeline li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.82rem;align-items:baseline}
+  .timeline li:last-child{border-bottom:none}
+  .timeline .tdot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
+  .timeline .t{flex:1}
+  .timeline .when{color:var(--muted);font-size:.7rem;white-space:nowrap}
+  .badge{display:inline-block;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:99px;background:#FDE8EF;color:var(--pink);margin-left:6px}
+  .badge.g{background:#E4F6EC;color:var(--green-dark)}
+  /* forms */
+  label.f{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  input.f,textarea.f,select.f{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+  textarea.f{min-height:110px;resize:vertical}
+  .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  /* toast */
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:none}
+  /* dialog */
+  dialog{border:none;border-radius:14px;padding:0;box-shadow:0 24px 64px rgba(0,0,0,.3);width:min(560px,calc(100vw - 32px))}
+  dialog::backdrop{background:rgba(15,23,42,.5)}
   .dlg{padding:22px}
-  .dlg h2{margin:0 0 14px;font-size:1.05rem}
-  .dlg label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:10px 0 4px}
-  .dlg input,.dlg textarea,.dlg select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit}
-  .dlg textarea{min-height:120px;resize:vertical}
-  .dlg .row{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
-  .dlg .row button{padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
-  .dlg .row button.primary{background:var(--orange);color:#fff;border-color:var(--orange)}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
-  .toast.show{opacity:1}
+  .dlg h2{margin:0 0 6px;font-size:1.05rem}
+  .dlg .row{justify-content:flex-end}
+  .dlg .row button{padding:8px 18px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+  .dlg .row button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .view{display:none}
+  .view.on{display:block}
 </style></head><body>
-<header>
-  <h1>BajajCapital — Admin Console</h1>
-  <input id="key" type="password" placeholder="Admin key" value="bajaj-admin">
-  <button onclick="boot()">Connect</button>
-</header>
-<main>
-  <div class="cards" id="cards"></div>
-  <div class="bar" id="tabs">
-    <button data-t="leads" class="on">Leads</button>
-    <button data-t="chats">Chat log</button>
-    <button data-t="feedback">Feedback</button>
-    <button data-t="newsletter">Newsletter</button>
-    <button data-t="settings">Site settings</button>
-    <span class="spacer"></span>
-    <input type="search" id="q" placeholder="Search…" oninput="render()">
-    <button class="exp" id="expBtn" onclick="exportCsv()">Export CSV</button>
-    <button class="danger" id="clearBtn" onclick="clearChats()" hidden>Clear chat log</button>
+
+<div id="gate">
+  <div class="box">
+    <h1>BajajCapital Admin</h1>
+    <p>Sign in to manage the website</p>
+    <div class="err" id="gateErr"></div>
+    <input id="gateKey" type="password" placeholder="Admin key" onkeydown="if(event.key==='Enter')signin()">
+    <button onclick="signin()">Sign in</button>
   </div>
-  <div id="table"><div class="empty">Enter the admin key and press Connect.</div></div>
-</main>
+</div>
+
+<div id="app">
+<div class="layout">
+  <aside>
+    <div class="logo">Bajaj Capital</div>
+    <div class="group">Dashboard</div>
+    <a data-v="overview" class="on"><span class="ico">◧</span> Overview</a>
+    <div class="group">Manage</div>
+    <a data-v="leads"><span class="ico">☎</span> Leads</a>
+    <a data-v="chats"><span class="ico">💬</span> Chat log</a>
+    <a data-v="feedback"><span class="ico">👍</span> Feedback</a>
+    <a data-v="newsletter"><span class="ico">✉</span> Newsletter</a>
+    <div class="group">Website content</div>
+    <a data-v="content"><span class="ico">✎</span> Page content</a>
+    <a data-v="settings"><span class="ico">⚙</span> Settings</a>
+    <div class="group">Data</div>
+    <a onclick="exportCsv()"><span class="ico">⬇</span> Export CSV</a>
+    <a onclick="signout()" style="margin-top:20px"><span class="ico">⏻</span> Sign out</a>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <p class="sub" id="pageSub">Live activity across the website</p>
+      </div>
+      <div class="spacer"></div>
+      <input class="search" id="q" placeholder="Search…" oninput="renderTable()">
+      <button class="pill danger" id="clearBtn" onclick="clearChats()" hidden>Clear chat log</button>
+      <button class="pill green" onclick="boot()" title="Refresh">⟳ Refresh</button>
+    </div>
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <section class="view on" id="v-overview">
+        <div class="stats" id="statCards"></div>
+        <div class="grid2">
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--green)"></span><h2>Activity — last 14 days</h2></div>
+            <div class="body">
+              <div class="bars" id="actBars"></div>
+              <div class="barlabels" id="actLabels"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--blue)"></span><h2>Latest activity</h2></div>
+            <div class="body"><ul class="timeline" id="timeline"></ul></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--amber)"></span><h2>Top chat questions</h2></div>
+            <div class="body" id="topQ"></div>
+          </div>
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--pink)"></span><h2>Chat health</h2></div>
+            <div class="body" id="chatHealth"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEADS -->
+      <section class="view" id="v-leads">
+        <div class="panel"><div class="body" id="t-leads"></div></div>
+      </section>
+
+      <!-- CHATS -->
+      <section class="view" id="v-chats">
+        <div class="panel"><div class="body" id="t-chats"></div></div>
+      </section>
+
+      <!-- FEEDBACK -->
+      <section class="view" id="v-feedback">
+        <div class="panel"><div class="body" id="t-feedback"></div></div>
+      </section>
+
+      <!-- NEWSLETTER -->
+      <section class="view" id="v-newsletter">
+        <div class="panel"><div class="body" id="t-newsletter"></div></div>
+      </section>
+
+      <!-- PAGE CONTENT -->
+      <section class="view" id="v-content">
+        <div class="grid2">
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--green)"></span><h2>Home page (index.html)</h2></div>
+            <div class="body" id="c-index"></div>
+          </div>
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--blue)"></span><h2>Invest page (invest.html)</h2></div>
+            <div class="body" id="c-invest"></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--amber)"></span><h2>About page (about.html)</h2></div>
+            <div class="body" id="c-about"></div>
+          </div>
+          <div class="panel">
+            <div class="head"><span class="dot" style="background:var(--pink)"></span><h2>Global (all pages)</h2></div>
+            <div class="body" id="c-global"></div>
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:.78rem">Content edits are stored on the server and applied to the site via <code>GET /api/content</code>. The GitHub Pages site fetches these on load; the locally-served site applies them instantly.</p>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="v-settings">
+        <div class="panel" style="max-width:640px">
+          <div class="head"><span class="dot" style="background:var(--green)"></span><h2>Site settings</h2></div>
+          <div class="body" id="c-settings"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</div>
+
 <dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm"></form></dialog>
 <div class="toast" id="toast"></div>
+
 <script>
-let tab='leads', data={leads:[],chats:[],feedback:[],newsletter:[]}, connected=false;
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+let view='overview', data={leads:[],chats:[],feedback:[],newsletter:[]}, content={};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function hdrs(){return {'X-Admin-Key':$('#gateKey').value||localStorage.getItem('bc_admin_key')||'','Content-Type':'application/json'};}
 async function api(path,opts={}){
-  const r=await fetch('/api/admin/'+path,Object.assign({headers:{'X-Admin-Key':$('#key').value,'Content-Type':'application/json'}},opts));
-  if(r.status===401)throw new Error('Wrong admin key');
+  const r=await fetch('/api/admin/'+path,Object.assign({headers:hdrs()},opts));
+  if(r.status===401){signout();throw new Error('Wrong admin key');}
   if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('HTTP '+r.status));}
   return r.json();
 }
+
+/* ---------- auth ---------- */
+async function signin(){
+  const k=$('#gateKey').value;
+  try{
+    const r=await fetch('/api/admin/leads',{headers:{'X-Admin-Key':k}});
+    if(r.status===401){$('#gateErr').textContent='Wrong admin key.';return;}
+    localStorage.setItem('bc_admin_key',k);
+    $('#gate').style.display='none';$('#app').style.display='block';
+    boot();loadContent();
+  }catch(e){$('#gateErr').textContent='Cannot reach server.';}
+}
+function signout(){localStorage.removeItem('bc_admin_key');$('#gate').style.display='';$('#app').style.display='none';$('#gateErr').textContent='';}
+
+/* ---------- nav ---------- */
+const TITLES={overview:['Overview','Live activity across the website'],leads:['Leads','Callback requests from the website'],chats:['Chat log','Every question asked to the AI assistant'],feedback:['Feedback','👍 / 👎 votes on AI answers'],newsletter:['Newsletter','Email subscribers'],content:['Page content','Edit what visitors see on each page'],settings:['Settings','Contact details and announcement banner']};
+$$('aside a[data-v]').forEach(a=>a.addEventListener('click',()=>{
+  view=a.dataset.v;
+  $$('aside a[data-v]').forEach(x=>x.classList.toggle('on',x===a));
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+view).classList.add('on');
+  $('#pageTitle').textContent=TITLES[view][0];
+  $('#pageSub').textContent=TITLES[view][1];
+  $('#q').value='';$('#clearBtn').hidden=view!=='chats';
+  renderTable();
+}));
+
+/* ---------- boot ---------- */
 async function boot(){
   try{
     const stats=await(await fetch('/api/stats')).json();
-    connected=true;
-    $('#cards').innerHTML=[['Leads',stats.leads],['Chat questions',stats.chats],['Chat errors',stats.chatErrors],['Helpful votes',stats.feedbackHelpful+' / '+stats.feedbackTotal],['Newsletter',stats.newsletter]]
-      .map(([l,v])=>'<div class="card"><b>'+v+'</b><span>'+l+'</span></div>').join('');
     data.leads=await api('leads');data.chats=await api('chats');data.feedback=await api('feedback');data.newsletter=await api('newsletter');
-    render();toast('Connected');
-  }catch(e){$('#table').innerHTML='<div class="empty" style="color:var(--red)">'+esc(e.message)+'</div>';}
+    renderOverview(stats);renderTable();toast('Connected');
+  }catch(e){toast(e.message);}
 }
-$('#tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-t]');if(!b)return;
-  tab=b.dataset.t;
-  document.querySelectorAll('#tabs button[data-t]').forEach(x=>x.classList.toggle('on',x===b));
-  $('#q').value='';render();
-});
-function rows(){
+
+/* ---------- overview ---------- */
+function renderOverview(stats){
+  const today=new Date().toISOString().slice(0,10);
+  const leadsToday=data.leads.filter(l=>(l.created_at||'').startsWith(today)).length;
+  const chatsToday=data.chats.filter(c=>(c.created_at||'').startsWith(today)).length;
+  const helpful=data.feedback.filter(f=>f.helpful===1).length;
+  const rate=stats.feedbackTotal?Math.round(helpful/stats.feedbackTotal*100):0;
+  $('#statCards').innerHTML=[
+    ['☎','var(--amber)',stats.leads,'Total leads','+'+leadsToday+' today','up'],
+    ['💬','var(--pink)',stats.chats,'Chat questions','+'+chatsToday+' today','up'],
+    ['⚠','var(--red)',stats.chatErrors,'Chat errors',stats.chatErrors?'needs attention':'all good',stats.chatErrors?'down':'up'],
+    ['👍','var(--green)',rate+'%','Answer satisfaction',helpful+' of '+stats.feedbackTotal+' votes','up'],
+    ['✉','var(--blue)',stats.newsletter,'Newsletter','subscribers','up']
+  ].map(([ico,col,big,lab,delta,dir])=>
+    '<div class="stat"><div class="bubble" style="background:'+col+'">'+ico+'</div><div><b>'+big+'</b><span>'+lab+'</span><div class="delta '+dir+'">'+delta+'</div></div></div>').join('');
+
+  /* 14-day activity bars (leads + chats combined) */
+  const days=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push(d.toISOString().slice(0,10));}
+  const counts=days.map(day=>data.leads.filter(l=>(l.created_at||'').startsWith(day)).length+data.chats.filter(c=>(c.created_at||'').startsWith(day)).length);
+  const max=Math.max(1,...counts);
+  $('#actBars').innerHTML=counts.map((n,i)=>'<div class="b" style="height:'+Math.max(3,n/max*100)+'%" data-n="'+days[i]+': '+n+'"></div>').join('');
+  $('#actLabels').innerHTML=days.map((d,i)=>'<span>'+(i%2?d.slice(5):'')+'</span>').join('');
+
+  /* timeline: latest 12 events */
+  const ev=[
+    ...data.leads.slice(0,20).map(l=>({t:'Lead: <b>'+esc(l.name)+'</b> ('+esc(l.phone)+')',w:l.created_at,c:'var(--amber)'})),
+    ...data.chats.slice(0,20).map(c=>({t:'Chat: '+esc(String(c.question).slice(0,60))+(c.ok?'':' <span class="badge">fail</span>'),w:c.created_at,c:c.ok?'var(--green)':'var(--red)'})),
+    ...data.newsletter.slice(0,10).map(n=>({t:'Newsletter: '+esc(n.email),w:n.created_at,c:'var(--blue)'}))
+  ].sort((a,b)=>(b.w||'').localeCompare(a.w||'')).slice(0,12);
+  $('#timeline').innerHTML=ev.length?ev.map(e=>'<li><span class="tdot" style="background:'+e.c+'"></span><span class="t">'+e.t+'</span><span class="when">'+esc((e.w||'').slice(5,16))+'</span></li>').join(''):'<div class="empty">No activity yet.</div>';
+
+  /* top questions */
+  const freq={};data.chats.forEach(c=>{const q=String(c.question).toLowerCase().slice(0,60);freq[q]=(freq[q]||0)+1;});
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const tmax=Math.max(1,...top.map(x=>x[1]));
+  $('#topQ').innerHTML=top.length?top.map(([q,n])=>'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.8rem"><span>'+esc(q)+'</span><b>'+n+'</b></div><div class="progress"><i style="width:'+(n/tmax*100)+'%"></i></div></div>').join(''):'<div class="empty">No questions yet.</div>';
+
+  /* chat health */
+  const lat=data.chats.map(c=>c.latency_ms).filter(x=>x!=null);
+  const avg=lat.length?Math.round(lat.reduce((a,b)=>a+b,0)/lat.length):0;
+  $('#chatHealth').innerHTML=
+    '<div style="display:flex;gap:18px;flex-wrap:wrap">'+
+    [['Avg latency',avg+' ms'],['Success rate',(stats.chats?Math.round((stats.chats-stats.chatErrors)/stats.chats*100):0)+'%'],['Errors',stats.chatErrors],['Sessions',new Set(data.chats.map(c=>c.session)).size]]
+    .map(([l,v])=>'<div style="flex:1;min-width:110px;background:#FAFAFB;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center"><b style="font-size:1.3rem;display:block">'+v+'</b><span style="font-size:.72rem;color:var(--muted)">'+l+'</span></div>').join('')+'</div>';
+}
+
+/* ---------- tables ---------- */
+function filtered(){
   const q=$('#q').value.trim().toLowerCase();
-  const src=data[tab]||[];
+  const src=data[view]||[];
   return q?src.filter(r=>JSON.stringify(r).toLowerCase().includes(q)):src;
 }
-function render(){
-  if(!connected)return;
-  $('#clearBtn').hidden=tab!=='chats';
-  $('#expBtn').hidden=tab==='settings';
-  if(tab==='settings')return renderSettings();
-  const list=rows();
-  if(!list.length){$('#table').innerHTML='<div class="empty">Nothing here yet.</div>';return;}
-  let html='';
-  if(tab==='leads')html=leadsTable(list);
-  else if(tab==='chats')html=chatsTable(list);
-  else if(tab==='feedback')html=feedbackTable(list);
-  else html=newsTable(list);
-  $('#table').innerHTML=html;
+function renderTable(){
+  if(view==='overview'||view==='content'||view==='settings')return;
+  const list=filtered();
+  if(view==='leads')$('#t-leads').innerHTML=tbl(['ID','Date','Name','Phone','Email','Page','IP',''],list.map(r=>[r.id,esc(r.created_at),esc(r.name),esc(r.phone),esc(r.email),esc(r.page),esc(r.ip),acts('leads',r.id)]));
+  else if(view==='chats')$('#t-chats').innerHTML=tbl(['ID','Date','Question','Answer','Status','ms',''],list.map(r=>[r.id,esc(r.created_at),'<span class="wrap">'+esc(String(r.question).slice(0,120))+'</span>',esc(String(r.answer||'').slice(0,200)),r.ok?'<span class="ok">ok</span>':'<span class="fail">fail</span>',esc(r.latency_ms),acts('chats',r.id)]));
+  else if(view==='feedback')$('#t-feedback').innerHTML=tbl(['ID','Date','Chat','Vote','Note',''],list.map(r=>[r.id,esc(r.created_at),r.chat_id==null?'—':r.chat_id,r.helpful?'<span class="ok">👍 helpful</span>':'<span class="fail">👎 not helpful</span>',esc(r.note),acts('feedback',r.id)]));
+  else $('#t-newsletter').innerHTML=tbl(['ID','Date','Email','IP',''],list.map(r=>[r.id,esc(r.created_at),esc(r.email),esc(r.ip),'<button class="pill danger" onclick="delRow(\\'newsletter\\','+r.id+')">Delete</button>']));
 }
-function leadsTable(list){
-  return '<table><thead><tr><th>ID</th><th>Date</th><th>Name</th><th>Phone</th><th>Email</th><th>Page</th><th>IP</th><th></th></tr></thead><tbody>'+
-  list.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created_at)+'</td><td class="wrap">'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td class="wrap">'+esc(r.email)+'</td><td>'+esc(r.page)+'</td><td>'+esc(r.ip)+'</td>'+
-  '<td class="acts"><button onclick="editLead('+r.id+')">Edit</button><button class="del" onclick="delRow(\\'leads\\','+r.id+')">Delete</button></td></tr>').join('')+'</tbody></table>';
+function tbl(headers,rows){
+  if(!rows.length)return '<div class="empty">Nothing here yet.</div>';
+  return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
-function chatsTable(list){
-  return '<table><thead><tr><th>ID</th><th>Date</th><th>Question</th><th>Answer</th><th>Status</th><th>ms</th><th></th></tr></thead><tbody>'+
-  list.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created_at)+'</td><td class="wrap">'+esc(r.question)+'</td><td class="wrap">'+esc(String(r.answer||'').slice(0,300))+'</td><td>'+(r.ok?'<span class="ok">ok</span>':'<span class="fail">fail</span>')+'</td><td>'+esc(r.latency_ms)+'</td>'+
-  '<td class="acts"><button onclick="editChat('+r.id+')">View/Edit</button><button class="del" onclick="delRow(\\'chats\\','+r.id+')">Delete</button></td></tr>').join('')+'</tbody></table>';
-}
-function feedbackTable(list){
-  return '<table><thead><tr><th>ID</th><th>Date</th><th>Chat</th><th>Vote</th><th>Note</th><th></th></tr></thead><tbody>'+
-  list.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created_at)+'</td><td>'+(r.chat_id==null?'—':r.chat_id)+'</td><td>'+(r.helpful?'<span class="ok">👍 helpful</span>':'<span class="fail">👎 not helpful</span>')+'</td><td class="wrap">'+esc(r.note)+'</td>'+
-  '<td class="acts"><button onclick="editFeedback('+r.id+')">Edit</button><button class="del" onclick="delRow(\\'feedback\\','+r.id+')">Delete</button></td></tr>').join('')+'</tbody></table>';
-}
-function newsTable(list){
-  return '<table><thead><tr><th>ID</th><th>Date</th><th>Email</th><th>IP</th><th></th></tr></thead><tbody>'+
-  list.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created_at)+'</td><td class="wrap">'+esc(r.email)+'</td><td>'+esc(r.ip)+'</td>'+
-  '<td class="acts"><button class="del" onclick="delRow(\\'newsletter\\','+r.id+')">Delete</button></td></tr>').join('')+'</tbody></table>';
-}
+function acts(t,id){return '<button class="pill" onclick="editRow(\\''+t+'\\','+id+')">Edit</button> <button class="pill danger" onclick="delRow(\\''+t+'\\','+id+')">Delete</button>';}
 async function delRow(t,id){
   if(!confirm('Delete '+t+' #'+id+'?'))return;
   try{await api(t+'/'+id,{method:'DELETE'});toast('Deleted');boot();}catch(e){toast(e.message);}
 }
 async function clearChats(){
-  if(!confirm('Delete the ENTIRE chat log? This cannot be undone.'))return;
+  if(!confirm('Delete the ENTIRE chat log?'))return;
   try{await api('chats',{method:'DELETE'});toast('Chat log cleared');boot();}catch(e){toast(e.message);}
 }
-/* ---- dialogs ---- */
-function openDlg(title,fields,onSave){
+function editRow(t,id){
+  if(t==='leads'){const r=data.leads.find(x=>x.id===id);openDlg('Edit lead #'+id,[['name','Name',r.name],['phone','Phone',r.phone],['email','Email',r.email||'']],v=>api('leads/'+id,{method:'PATCH',body:JSON.stringify(v)}));}
+  else if(t==='chats'){const r=data.chats.find(x=>x.id===id);openDlg('Chat #'+id,[['question','Question',r.question],['answer','Answer',r.answer||'',1],['ok','Status','']],v=>api('chats/'+id,{method:'PATCH',body:JSON.stringify({question:v.question,answer:v.answer,ok:Number(v.ok||1)})}),r);}
+  else{const r=data.feedback.find(x=>x.id===id);openDlg('Feedback #'+id,[['helpful','Vote',''],['note','Note',r.note||'',1]],v=>api('feedback/'+id,{method:'PATCH',body:JSON.stringify({helpful:Number(v.helpful),note:v.note})}),r);}
+}
+function openDlg(title,fields,onSave,rec){
   const f=$('#dlgForm');
-  f.innerHTML='<h2>'+esc(title)+'</h2>'+fields.map(x=>
-    x.type==='textarea'?'<label>'+esc(x.label)+'</label><textarea id="df_'+x.name+'">'+esc(x.value)+'</textarea>'
-    :x.type==='select'?'<label>'+esc(x.label)+'</label><select id="df_'+x.name+'">'+x.options+'</select>'
-    :'<label>'+esc(x.label)+'</label><input id="df_'+x.name+'" value="'+esc(x.value)+'"'+(x.type==='number'?' type="number"':'')+'>'
-  ).join('')+'<div class="row"><button value="cancel">Cancel</button><button class="primary" id="dlgSave">Save</button></div>';
+  f.innerHTML='<h2>'+esc(title)+'</h2>'+fields.map(([name,label,val,isTa])=>{
+    if(name==='ok')return '<label class="f">'+label+'</label><select class="f" id="df_'+name+'"><option value="1"'+(rec&&rec.ok?' selected':'')+'>ok</option><option value="0"'+(rec&&!rec.ok?' selected':'')+'>fail</option></select>';
+    if(name==='helpful')return '<label class="f">'+label+'</label><select class="f" id="df_'+name+'"><option value="1"'+(rec&&rec.helpful?' selected':'')+'>helpful</option><option value="0"'+(rec&&!rec.helpful?' selected':'')+'>not helpful</option></select>';
+    return isTa?'<label class="f">'+label+'</label><textarea class="f" id="df_'+name+'">'+esc(val)+'</textarea>':'<label class="f">'+label+'</label><input class="f" id="df_'+name+'" value="'+esc(val)+'">';
+  }).join('')+'<div class="row"><button value="cancel">Cancel</button><button class="primary" id="dlgSave">Save</button></div>';
   $('#dlgSave').onclick=async()=>{
-    const vals={};fields.forEach(x=>vals[x.name]=document.getElementById('df_'+x.name).value);
+    const vals={};fields.forEach(([name])=>vals[name]=document.getElementById('df_'+name).value);
     try{await onSave(vals);$('#dlg').close();toast('Saved');boot();}catch(e){toast(e.message);}
   };
   $('#dlg').showModal();
 }
-function editLead(id){
-  const r=data.leads.find(x=>x.id===id);if(!r)return;
-  openDlg('Edit lead #'+id,[
-    {name:'name',label:'Name',value:r.name},
-    {name:'phone',label:'Phone',value:r.phone},
-    {name:'email',label:'Email',value:r.email||''}
-  ],v=>api('leads/'+id,{method:'PATCH',body:JSON.stringify(v)}));
-}
-function editChat(id){
-  const r=data.chats.find(x=>x.id===id);if(!r)return;
-  openDlg('Chat #'+id+' — '+(r.ok?'ok':'fail'),[
-    {name:'question',label:'Question',value:r.question},
-    {name:'answer',label:'Answer',value:r.answer||'',type:'textarea'},
-    {name:'ok',label:'Status',type:'select',value:r.ok,options:'<option value="1"'+(r.ok?' selected':'')+'>ok</option><option value="0"'+(r.ok?'':' selected')+'>fail</option>'}
-  ],v=>api('chats/'+id,{method:'PATCH',body:JSON.stringify({question:v.question,answer:v.answer,ok:Number(v.ok)})}));
-}
-function editFeedback(id){
-  const r=data.feedback.find(x=>x.id===id);if(!r)return;
-  openDlg('Feedback #'+id,[
-    {name:'helpful',label:'Vote',type:'select',value:r.helpful,options:'<option value="1"'+(r.helpful?' selected':'')+'>helpful</option><option value="0"'+(r.helpful?'':' selected')+'>not helpful</option>'},
-    {name:'note',label:'Note',value:r.note||'',type:'textarea'}
-  ],v=>api('feedback/'+id,{method:'PATCH',body:JSON.stringify({helpful:Number(v.helpful),note:v.note})}));
-}
-/* ---- settings ---- */
-async function renderSettings(){
-  let s={};
-  try{s=await api('settings');}catch(e){$('#table').innerHTML='<div class="empty" style="color:var(--red)">'+esc(e.message)+'</div>';return;}
-  $('#table').innerHTML='<div class="empty" style="text-align:left"><b>Site settings</b> are stored server-side and served at <code>GET /api/settings</code>.<br><br>'+
-    '<label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px">Announcement banner text</label><input id="st_ann" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px" value="'+esc(s.announcement||'')+'">'+
-    '<label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px">Show announcement</label><select id="st_vis" style="padding:9px;border:1px solid var(--line);border-radius:8px"><option value="1"'+(s.announcement_visible==='0'?'':' selected')+'>Yes</option><option value="0"'+(s.announcement_visible==='0'?' selected':'')+'>No</option></select><br><br>'+
-    '<label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px">Contact phone</label><input id="st_phone" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px" value="'+esc(s.contact_phone||'')+'">'+
-    '<label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px">Contact email</label><input id="st_email" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px" value="'+esc(s.contact_email||'')+'"><br><br>'+
-    '<button onclick="saveSettings()" style="padding:9px 20px;border-radius:8px;border:none;background:var(--orange);color:#fff;font-weight:600;cursor:pointer">Save settings</button></div>';
-}
-async function saveSettings(){
+
+/* ---------- page content ---------- */
+const CONTENT_FIELDS={
+  index:[['home_title','Hero headline','text'],['home_sub','Hero sub-headline','textarea'],['home_cta','Hero button text','text']],
+  invest:[['invest_title','Invest page headline','text'],['invest_sub','Invest page sub-headline','textarea']],
+  about:[['about_title','About page headline','text'],['about_sub','About page sub-headline','textarea']],
+  global:[['announcement','Announcement banner','text'],['announcement_visible','Show banner','select'],['contact_phone','Contact phone','text'],['contact_email','Contact email','text']]
+};
+async function loadContent(){
   try{
-    await api('settings',{method:'PUT',body:JSON.stringify({announcement:$('#st_ann').value,announcement_visible:$('#st_vis').value,contact_phone:$('#st_phone').value,contact_email:$('#st_email').value})});
-    toast('Settings saved');
+    const s=await api('settings');
+    content=Object.assign({},s);
+    renderContentEditors();
   }catch(e){toast(e.message);}
 }
-/* ---- CSV export ---- */
-async function exportCsv(){
-  const r=await fetch('/api/admin/export/'+tab,{headers:{'X-Admin-Key':$('#key').value}});
-  if(!r.ok){toast('Nothing to export');return;}
-  const blob=await r.blob();
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='bajaj-'+tab+'.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
+function renderContentEditors(){
+  for(const [page,fields] of Object.entries(CONTENT_FIELDS)){
+    const el=$('#c-'+page);if(!el)continue;
+    el.innerHTML=fields.map(([key,label,type])=>{
+      const val=content[key]||'';
+      if(type==='select')return '<label class="f">'+label+'</label><select class="f" id="ct_'+key+'"><option value="1"'+(val==='0'?'':' selected')+'>Yes</option><option value="0"'+(val==='0'?' selected':'')+'>No</option></select>';
+      if(type==='textarea')return '<label class="f">'+label+'</label><textarea class="f" id="ct_'+key+'">'+esc(val)+'</textarea>';
+      return '<label class="f">'+label+'</label><input class="f" id="ct_'+key+'" value="'+esc(val)+'">';
+    }).join('')+'<div class="row"><button class="pill green" onclick="saveContent(\\''+page+'\\')">Save '+page+'</button></div>';
+  }
+  const st=$('#c-settings');
+  if(st)st.innerHTML='<p style="color:var(--muted)">Content fields now live under <b>Website content → Page content</b>.<br>Announcement banner, contact phone and email are edited on the Global panel.</p>';
 }
+async function saveContent(page){
+  const body={};
+  CONTENT_FIELDS[page].forEach(([key])=>{const el=document.getElementById('ct_'+key);if(el)body[key]=el.value;});
+  try{await api('settings',{method:'PUT',body:JSON.stringify(body)});toast('Saved — live site updates on next page load');loadContent();}catch(e){toast(e.message);}
+}
+
+/* ---------- CSV ---------- */
+async function exportCsv(){
+  const t=['leads','chats','feedback','newsletter'];
+  for(const name of t){
+    try{
+      const r=await fetch('/api/admin/export/'+name,{headers:hdrs()});
+      if(!r.ok)continue;
+      const blob=await r.blob();const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='bajaj-'+name+'.csv';a.click();URL.revokeObjectURL(a.href);
+      await new Promise(res=>setTimeout(res,300));
+    }catch{}
+  }
+  toast('Exports downloaded');
+}
+
+/* auto-login if key stored */
+window.addEventListener('load',async()=>{
+  const k=localStorage.getItem('bc_admin_key');
+  if(k){$('#gateKey').value=k;try{await api('leads');$('#gate').style.display='none';$('#app').style.display='block';boot();loadContent();}catch{}}
+});
 </script>
 </body></html>`;
