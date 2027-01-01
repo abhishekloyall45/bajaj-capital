@@ -44,8 +44,19 @@ if (counters.length) {
    via the ZenithAI workspace API, with keyword fallback offline.
    ============================================================ */
 const WORKSPACE_ID = '8c19d1c84f564204897d912ba04b6652';
-const API_URL = 'http://localhost:8080';
+/* Chat goes through the local backend (backend/server.js) which proxies to
+   ZenithAI, logs Q&A and returns the log id. Falls back to direct call. */
+const API_URL = (window.BC_CONFIG && window.BC_CONFIG.apiUrl) || 'http://localhost:8080/api/chat';
 const API_KEY_STORE = 'bc_ai_key';
+let lastChatId = null;
+const chatSession = (function () {
+  let s = null;
+  try {
+    s = sessionStorage.getItem('bc_chat_session');
+    if (!s) { s = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('bc_chat_session', s); }
+  } catch {}
+  return s;
+})();
 
 function getApiKey() {
   try {
@@ -67,7 +78,7 @@ async function askWorkspace(question, hindi) {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'X-API-Key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workspace_id: WORKSPACE_ID, question: buildPrompt(question, hindi) }),
+      body: JSON.stringify({ workspace_id: WORKSPACE_ID, question: buildPrompt(question, hindi), session: chatSession }),
       signal: ctrl.signal
     });
     if (res.status === 401 || res.status === 403) throw new Error('bad-key');
@@ -75,6 +86,7 @@ async function askWorkspace(question, hindi) {
     const data = await res.json();
     const answer = data.answer || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
     if (!answer) throw new Error('empty');
+    lastChatId = data.id || null;
     return answer;
   } finally {
     clearTimeout(timer);
@@ -360,6 +372,27 @@ function initChatbot() {
     return div;
   };
 
+  /* 👍/👎 feedback row under AI answers — posted to the backend */
+  const addFeedback = (div, chatId) => {
+    const row = document.createElement('div');
+    row.className = 'msg-feedback';
+    row.innerHTML = '<span>Was this helpful?</span>' +
+      '<button data-v="1" aria-label="Helpful">👍</button>' +
+      '<button data-v="0" aria-label="Not helpful">👎</button>';
+    row.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b || row.dataset.sent) return;
+      row.dataset.sent = '1';
+      fetch((window.BC_CONFIG && window.BC_CONFIG.apiUrl ? window.BC_CONFIG.apiUrl.replace('/api/chat', '') : 'http://localhost:8080') + '/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, helpful: Number(b.dataset.v) })
+      }).catch(() => {});
+      row.innerHTML = '<span>Thanks for the feedback.</span>';
+    });
+    div.appendChild(row);
+  };
+
   const ask = async text => {
     text = text.trim();
     if (!text) return;
@@ -368,9 +401,11 @@ function initChatbot() {
     add(text.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'user');
     input.value = '';
     const pending = typing();
+    lastChatId = null;
     try {
       const answer = await askWorkspace(text, hindi);
       pending.innerHTML = renderAnswer(answer);
+      if (lastChatId) addFeedback(pending, lastChatId);
       log.scrollTop = log.scrollHeight;
     } catch (err) {
       pending.remove();

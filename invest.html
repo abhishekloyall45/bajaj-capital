@@ -441,13 +441,28 @@ document.getElementById('lead-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = document.getElementById('lf-name').value.trim();
   const phone = document.getElementById('lf-phone').value.replace(/[\s-]/g, '');
+  const email = document.getElementById('lf-email').value.trim();
   const msg = document.getElementById('lead-msg');
   msg.hidden = false;
   if (name.length < 2) { msg.textContent = 'Please enter your name.'; msg.className = 'msg err'; return; }
   if (!/^(\+91)?[6-9]\d{9}$/.test(phone)) { msg.textContent = 'Please enter a valid 10-digit mobile number.'; msg.className = 'msg err'; return; }
-  msg.textContent = 'Thank you, ' + name.split(' ')[0] + '. A relationship manager will call you within one business day.';
-  msg.className = 'msg';
-  e.target.reset();
+  msg.textContent = 'Submitting…'; msg.className = 'msg';
+  const api = (window.BC_CONFIG && window.BC_CONFIG.apiUrl ? window.BC_CONFIG.apiUrl.replace('/api/chat', '') : 'http://localhost:8080');
+  fetch(api + '/api/leads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone, email, page: location.pathname })
+  }).then(async res => {
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'HTTP ' + res.status); }
+    msg.textContent = 'Thank you, ' + name.split(' ')[0] + '. A relationship manager will call you within one business day.';
+    msg.className = 'msg';
+    e.target.reset();
+  }).catch(err => {
+    msg.textContent = err.message === 'Failed to fetch'
+      ? 'We could not reach our servers. Please call 1800 313 1231.'
+      : err.message;
+    msg.className = 'msg err';
+  });
 });
 </script>
 </body>

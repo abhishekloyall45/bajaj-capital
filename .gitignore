@@ -7,3 +7,7 @@ Desktop.ini
 
 .vercel
 .env*
+
+# backend runtime data (SQLite db)
+backend/data/
+node_modules/

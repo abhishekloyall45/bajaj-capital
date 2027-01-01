@@ -1,5 +1,15 @@
 {
+  "name": "bajaj-capital-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend for the BajajCapital site: chat proxy + logging, leads, newsletter, feedback, admin dashboard",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
   "dependencies": {
-    "cors": "^2.8.6"
+    "better-sqlite3": "^12.5.0",
+    "cors": "^2.8.6",
+    "express": "^5.1.0"
   }
 }
